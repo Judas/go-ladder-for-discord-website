@@ -1133,16 +1133,16 @@ describe('PlayerProfile', () => {
             expect(within(fox).queryByRole('link')).not.toBeInTheDocument();
         });
 
-        it('tags exactly the GOLD games and the games that count for the FGC', async () => {
+        it('tags exactly the games that count for the FGC, and no game as GOLD', async () => {
             render(withAllGames);
             const outsider = rowOf(await screen.findByText('InventedOutsider'));
             const [ogs, small, fox] = vegaRows();
             const tags = row => within(row).queryAllByText(/^(GOLD|FGC)$/).map(tag => tag.textContent);
 
-            expect(tags(ogs)).toEqual(['GOLD', 'FGC']);
-            expect(tags(small)).toEqual(['GOLD']);
+            expect(tags(ogs)).toEqual(['FGC']);
+            expect(tags(small)).toEqual([]);
             // FOX never counts for the FGC, GOLD or not: the rule is OGS or KGS.
-            expect(tags(fox)).toEqual(['GOLD']);
+            expect(tags(fox)).toEqual([]);
             expect(tags(outsider)).toEqual(['FGC']);
             expect(tags(rowOf(screen.getByText('fake_kgs9')))).toEqual([]);
             await showAll();

@@ -1067,7 +1067,6 @@ function GameLegend() {
         <>
             <h2>Légende</h2>
             <ul>
-                <li><span>GOLD</span> : partie contre un autre membre de l&apos;échelle.</li>
                 <li><span>FGC</span> : partie qui compte pour la validation FGC.</li>
                 <li><strong>+N</strong> : points rapportés à sa maison par la partie.</li>
                 <li>Un adversaire <em>hors communauté</em> n&apos;est pas inscrit sur l&apos;échelle</li>
@@ -1079,8 +1078,7 @@ function GameLegend() {
 /**
  * Every finished game the server keeps for the player, GOLD or not, from `recentGames`.
  *
- * Each row carries what the server decided about it, and nothing here re-derives any of it: `gold` (two members),
- * `fgc` (counts towards the validation, from the same view as the counters), `replayable` (the game page can show
+ * Each row carries what the server decided about it, and nothing here re-derives any of it: `fgc` (counts towards the validation, from the same view as the counters), `replayable` (the game page can show
  * it — not every GOLD game, FOX ones are not on it) and `housePoints` (the stored, already scaled total).
  *
  * ⚠ The server's JSON omits null fields, so an outsider's opponent has no `discordId` key at all and an unscored game
@@ -1169,7 +1167,6 @@ function GameRow({game}) {
                     : <p className={'PlayerProfile__GameRank'}>{opponent.rank}</p>}
             </CellElement>
             <CellElement className={'PlayerProfile__GameTags'}>
-                {game.gold && <span className={'PlayerProfile__GameTag'} title={'Partie entre deux membres de l\'échelle'}>GOLD</span>}
                 {game.fgc && <span className={'PlayerProfile__GameTag'} title={'Compte pour la validation FGC'}>FGC</span>}
             </CellElement>
             <CellElement className={'PlayerProfile__GamePoints'}>
