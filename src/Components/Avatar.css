@@ -5,3 +5,19 @@
     background: var(--emperor);
     border-radius: 50%;
 }
+
+/* An opponent outside the community. Sized inline by the component, like the empty disc above. */
+.Avatar__Silhouette {
+    display: grid;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    border: 1px dashed var(--emperor);
+    background: var(--mine-shaft);
+    color: var(--emperor);
+}
+
+.Avatar__Silhouette svg {
+    width: 42%;
+    height: 42%;
+}

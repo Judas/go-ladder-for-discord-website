@@ -1,20 +1,7 @@
-/* The admin control under the house figures. Dressed like the ruling button on a match card, its sibling. */
+/* The admin control under the house figures. Its look is the shared .SmallButton (Common.css); only the placement is
+   this component's. */
 .HousePointsAdjustment__Open {
     justify-self: center;
-    padding: .25rem .625rem;
-    font-family: var(--default-font);
-    font-size: .75rem;
-    color: var(--white-87);
-    background: none;
-    border: 1px solid var(--emperor);
-    border-radius: .25rem;
-    cursor: pointer;
-}
-
-.HousePointsAdjustment__Open:hover,
-.HousePointsAdjustment__Open:focus-visible {
-    border-color: var(--sun);
-    color: var(--sun);
 }
 
 /* Same overlay as the match ruling and the profile's purge dialog. */

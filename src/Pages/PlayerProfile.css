@@ -310,8 +310,9 @@
     width: 100%;
 }
 
-.PlayerProfile__GameListContent .Row:hover,
-.PlayerProfile__GameListContent .Row:focus-within {
+/* Only a row that leads somewhere — the game page, or the game on OGS — answers the pointer. */
+.PlayerProfile__GameListContent .PlayerProfile__GameItem--linked:hover,
+.PlayerProfile__GameListContent .PlayerProfile__GameItem--linked:focus-within {
     background: var(--sun-20);
 }
 
@@ -329,8 +330,8 @@
     position: relative;
     display: grid;
     grid-template:
-            'date result avatar name tier' min-content
-            / 3rem 3rem 4rem 1fr 10rem 0px;
+            'date result avatar name house tier tags points' min-content
+            / 3rem 3rem 4rem 1fr 2.5rem 6rem 3.5rem 2.5rem 0px;
     gap: .5rem;
     padding: .5rem;
     box-shadow: 0 0 0 0 var(--sun);
@@ -341,8 +342,8 @@
 @media only screen and (max-width: 980px) {
     .PlayerProfile__GameItem {
         grid-template:
-                'date result avatar name tier' min-content
-                / 2rem 2rem 3rem 1fr 4rem 0px;
+                'date result avatar name house tier tags points' min-content
+                / 2rem 2rem 3rem 1fr 2rem 4.5rem 3rem 2rem 0px;
     }
 }
 
@@ -399,16 +400,34 @@
     place-self: center;
 }
 
-.PlayerProfile__GameName {
+/*
+ * Cells are grids (see PlayerList.css): the name and the platform line stack, left-aligned.
+ *
+ * ⚠ Two classes, not one. `div[role="gridcell"]` in PlayerList.css sets `justify-items: center` on every cell of the
+ * site, and an element plus an attribute outweighs a single class. With one class the start below lost, and the lines
+ * were centred on the wider of the two: invisible when the name is the wider (a member, over "OGS"), plain when it is
+ * the platform line (an outsider, under "OGS · hors communauté").
+ */
+.PlayerProfile__GameItem .PlayerProfile__GameName {
     position: relative;
     grid-area: name;
     justify-content: start;
+    justify-items: start;
+    min-width: 0;
     font-size: 1em;
 }
-@media only screen and (max-width: 980px) {
-    .PlayerProfile__GameName {
-        justify-content: center;
-    }
+
+.PlayerProfile__GameName span {
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.PlayerProfile__GamePlatform {
+    font-size: .75rem;
+    color: var(--white-87);
+    opacity: .6;
 }
 
 .PlayerProfile__GameName a {
@@ -416,25 +435,75 @@
     text-decoration: none;
 }
 
-.PlayerProfile__GameTier {
-    grid-area: tier;
-    grid-template-columns: min-content max-content;
-    align-items: center;
-    justify-content: start;
+/* The opponent's house crest, centred like every cell; empty for an outsider or a member in no house. */
+.PlayerProfile__GameHouse {
+    grid-area: house;
 }
 
-.PlayerProfile__GameTier p {
-    margin: 0 0 0 .5rem;
-    font-size: 1.2rem;
-    width: 100%;
+.PlayerProfile__GameHouse img {
+    display: block;
+}
+
+/* One column: the shield with its name underneath, or the server rank of an outsider, centred either way. */
+.PlayerProfile__GameTier {
+    grid-area: tier;
+    justify-items: center;
+    text-align: center;
+    min-width: 0;
+}
+
+.PlayerProfile__GameTierName {
+    max-width: 100%;
+    margin: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
     font-family: var(--accent-font);
+    font-size: 1rem;
+    line-height: 1;
     color: var(--sun);
 }
 
-@media only screen and (max-width: 980px) {
-    .PlayerProfile__GameTier p {
-        display: none;
-    }
+.PlayerProfile__GameRank {
+    margin: 0;
+    text-align: center;
+    font-family: var(--accent-font);
+    font-size: 1.2rem;
+    color: var(--white-87);
+}
+
+.PlayerProfile__GameTags {
+    grid-area: tags;
+    gap: .25rem;
+}
+
+.PlayerProfile__GameTag {
+    display: inline-block;
+    padding: 0 .3rem;
+    border: 1px solid var(--sun);
+    border-radius: .25rem;
+    color: var(--sun);
+    font-family: var(--accent-font);
+    font-size: .95rem;
+    line-height: 1.2;
+}
+
+.PlayerProfile__GamePoints {
+    grid-area: points;
+    justify-items: end;
+    font-family: var(--accent-font);
+    font-size: 1.3rem;
+    color: var(--white-87);
+}
+
+.PlayerProfile__GamePointsNone {
+    color: var(--white-87);
+    opacity: .4;
+}
+
+.PlayerProfile__GameMore {
+    display: block;
+    margin: .75rem auto;
 }
 
 .NoGame {

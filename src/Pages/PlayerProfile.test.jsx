@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import PlayerProfile from './PlayerProfile.jsx';
-import { tiers, unranked, withHouseAndLeague, withHouseOnly, withoutHouse } from '../__fixtures__/profile.js';
+import { tiers, unranked, withAllGames, withHouseAndLeague, withHouseOnly, withoutHouse } from '../__fixtures__/profile.js';
 import { housesPopulated } from '../__fixtures__/houses.js';
 import { HOUSE_QUIZ_POOL, QUIZ_LENGTH } from '../houseQuiz.js';
 import { expectNoConsoleErrors, renderAt, stubApi } from '../testUtils.jsx';
@@ -1058,6 +1058,169 @@ describe('PlayerProfile', () => {
             expect(screen.getByText('2/4')).toBeInTheDocument();
             expect(screen.getByText('5')).toBeInTheDocument();
             expect(screen.queryByText('5/2')).not.toBeInTheDocument();
+        });
+    });
+
+    /**
+     * The recent games, GOLD or not. Every flag is the server's: the list prints them, it decides none of them. The
+     * fixture's six games are one case each, in date order — see `doc/seed-profile-games-dev.sql`.
+     */
+    describe('recent games', () => {
+        const rowOf = element => element.closest('[role="row"]');
+        /** The three games against the member Test Vega, most recent first: OGS 19x19, OGS 13x13, FOX. */
+        const vegaRows = () => screen.getAllByText('Test Vega').map(rowOf);
+        /** The fixture has six games and the card shows five: the sixth, against MadeUpRival, is behind the button. */
+        const showAll = () => userEvent.click(screen.getByRole('button', { name: 'Afficher les 6 parties' }));
+
+        it('lists GOLD and non-GOLD games alike, and warns about nothing', async () => {
+            await expectNoConsoleErrors(async () => {
+                render(withAllGames);
+                await screen.findByText('InventedOutsider');
+            });
+
+            expect(screen.getAllByText('Test Vega')).toHaveLength(3);
+            expect(screen.getByText('InventedOutsider')).toBeInTheDocument();
+            expect(screen.getByText('fake_kgs9')).toBeInTheDocument();
+            expect(screen.queryByText('MadeUpRival')).not.toBeInTheDocument();
+
+            await showAll();
+            expect(screen.getByText('MadeUpRival')).toBeInTheDocument();
+        });
+
+        it('shows an outsider by their server name and rank, with no shield', async () => {
+            render(withAllGames);
+            const row = rowOf(await screen.findByText('InventedOutsider'));
+
+            expect(within(row).getByText('3k')).toBeInTheDocument();
+            const community = within(row).getByText('hors communauté');
+            expect(community.tagName).toBe('EM');
+            expect(community.parentElement).toHaveTextContent('OGS · hors communauté');
+            expect(within(row).queryByRole('img')).not.toBeInTheDocument();
+            expect(row.querySelector('.Avatar__Silhouette')).not.toBeNull();
+        });
+
+        /**
+         * The game page only shows games between two rated members on OGS or KGS. Any other OGS game opens on OGS, in a
+         * new tab, from the `link` the server builds; KGS and FOX have no page to open.
+         */
+        it('sends an OGS game the game page cannot show to OGS, and leaves KGS and FOX without a link', async () => {
+            render(withAllGames);
+            const outsider = rowOf(await screen.findByText('InventedOutsider'));
+            const [ogs, , fox] = vegaRows();
+
+            const external = within(outsider).getByRole('link', { name: 'Voir la partie sur OGS' });
+            expect(external).toHaveAttribute('href', withAllGames.recentGames.find(game => game.goldId === 'TEST_PG_2').link);
+            expect(external).toHaveAttribute('target', '_blank');
+            expect(external).toHaveAttribute('rel', 'noopener noreferrer');
+
+            // A GOLD OGS game has a link too, but the site's own replay page wins.
+            expect(within(ogs).getAllByRole('link')).toHaveLength(1);
+            expect(within(ogs).getByRole('link')).toHaveAttribute('href', '/game/TEST_PG_1');
+
+            expect(within(rowOf(screen.getByText('fake_kgs9'))).queryByRole('link')).not.toBeInTheDocument();
+            expect(within(fox).queryByRole('link')).not.toBeInTheDocument();
+        });
+
+        it('shows a member with their shield, and links the games the game page can show', async () => {
+            render(withAllGames);
+            await screen.findByText('InventedOutsider');
+            const [ogs, small, fox] = vegaRows();
+
+            expect(within(ogs).getByRole('img', { name: 'Elite' })).toBeInTheDocument();
+            expect(within(ogs).getByRole('link', { name: 'Voir la partie' })).toHaveAttribute('href', '/game/TEST_PG_1');
+            expect(within(small).getByRole('link', { name: 'Voir la partie' })).toHaveAttribute('href', '/game/TEST_PG_4');
+            // GOLD, but FOX: api_games has no FOX, so the game page would answer 404.
+            expect(within(fox).queryByRole('link')).not.toBeInTheDocument();
+        });
+
+        it('tags exactly the GOLD games and the games that count for the FGC', async () => {
+            render(withAllGames);
+            const outsider = rowOf(await screen.findByText('InventedOutsider'));
+            const [ogs, small, fox] = vegaRows();
+            const tags = row => within(row).queryAllByText(/^(GOLD|FGC)$/).map(tag => tag.textContent);
+
+            expect(tags(ogs)).toEqual(['GOLD', 'FGC']);
+            expect(tags(small)).toEqual(['GOLD']);
+            // FOX never counts for the FGC, GOLD or not: the rule is OGS or KGS.
+            expect(tags(fox)).toEqual(['GOLD']);
+            expect(tags(outsider)).toEqual(['FGC']);
+            expect(tags(rowOf(screen.getByText('fake_kgs9')))).toEqual([]);
+            await showAll();
+            expect(tags(rowOf(screen.getByText('MadeUpRival')))).toEqual([]);
+        });
+
+        it('prints the house points as stored, and a dash for a game never scored', async () => {
+            render(withAllGames);
+            const outsider = rowOf(await screen.findByText('InventedOutsider'));
+            const [ogs, small, fox] = vegaRows();
+
+            expect(within(ogs).getByText('+11')).toBeInTheDocument();
+            // 13x13: the columns add up to 7, the server halves and rounds up. The page prints 4, never 7.
+            expect(within(small).getByText('+4')).toBeInTheDocument();
+            expect(within(outsider).getByText('+4')).toBeInTheDocument();
+            expect(within(fox).getByText('—')).toBeInTheDocument();
+        });
+
+        it('prints a negative total with a minus sign', async () => {
+            const games = withAllGames.recentGames.map((game, index) => index === 0 ? { ...game, housePoints: -3 } : game);
+            render({ ...withAllGames, recentGames: games });
+            await screen.findByText('InventedOutsider');
+
+            expect(within(vegaRows()[0]).getByText('−3')).toBeInTheDocument();
+        });
+
+        it('shows five games and offers the rest', async () => {
+            const games = Array.from({ length: 25 }, (_, index) => ({
+                ...withAllGames.recentGames[1],
+                goldId: `TEST_PG_MANY_${index}`,
+            }));
+            render({ ...withAllGames, recentGames: games });
+            await screen.findAllByText('InventedOutsider');
+
+            expect(screen.getAllByText('InventedOutsider')).toHaveLength(5);
+            await userEvent.click(screen.getByRole('button', { name: 'Afficher les 25 parties' }));
+            expect(screen.getAllByText('InventedOutsider')).toHaveLength(25);
+            expect(screen.getByRole('button', { name: 'Afficher moins' })).toBeInTheDocument();
+        });
+
+        it('keeps the legend in a dialog opened from the header', async () => {
+            render(withAllGames);
+            await screen.findByText('InventedOutsider');
+
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+            await userEvent.click(screen.getByRole('button', { name: 'Légende des parties' }));
+            const legend = screen.getByRole('dialog', { name: 'Légende des parties' });
+            expect(within(legend).getByText(/partie qui compte pour la validation FGC/)).toBeInTheDocument();
+
+            await userEvent.click(within(legend).getByRole('button', { name: 'Fermer' }));
+            expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        });
+
+        it("shows the house a member opponent is in, and none for an outsider", async () => {
+            render(withAllGames);
+            const outsider = rowOf(await screen.findByText('InventedOutsider'));
+
+            for (const row of vegaRows()) {
+                const crest = within(row).getByRole('img', { name: 'Nexus Alpha' });
+                expect(crest).toHaveAttribute('src', '/crests/NEXUS_ALPHA_SMALL.svg');
+            }
+            expect(outsider.querySelector('.PlayerProfile__GameHouse img')).toBeNull();
+        });
+
+        it('leaves the house cell empty for a member in no house', async () => {
+            const games = withAllGames.recentGames.map(game =>
+                ({ ...game, opponent: { ...game.opponent, crest: undefined } }));
+            render({ ...withAllGames, recentGames: games });
+            await screen.findByText('InventedOutsider');
+
+            expect(screen.queryByRole('img', { name: 'Nexus Alpha' })).not.toBeInTheDocument();
+            expect(within(vegaRows()[0]).getByRole('img', { name: 'Elite' })).toBeInTheDocument();
+        });
+
+        it('says so when there is no game', async () => {
+            render({ ...withAllGames, recentGames: [] });
+
+            expect(await screen.findByText('Aucune partie récente')).toBeInTheDocument();
         });
     });
 });

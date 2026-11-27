@@ -1,3 +1,5 @@
+import { FaUser } from 'react-icons/fa6';
+
 import './Avatar.css';
 
 /**
@@ -34,5 +36,20 @@ export default function Avatar({size = 36, src, alt = '', className, hidden = un
                  loading={'lazy'}
                  aria-hidden={hidden}/>
         </picture>
+    );
+}
+
+/**
+ * Someone outside the community: a player the server only knows by a name on OGS, KGS or FOX, with no Discord
+ * account and so no avatar to draw. Deliberately not {@link Avatar}'s empty disc, which means "a member whose avatar
+ * is missing" — this one has to read as "not one of us" at a glance.
+ */
+export function Silhouette({size = 36, className}) {
+    return (
+        <span className={`Avatar__Silhouette ${className ?? ''}`}
+              style={{width: size + 'px', height: size + 'px'}}
+              aria-hidden={true}>
+            <FaUser />
+        </span>
     );
 }

@@ -25,7 +25,7 @@ export default function HousePointsAdjustment({player, onAdjusted}) {
 
     return (
         <>
-            <button type={'button'} className={'HousePointsAdjustment__Open'} onClick={() => setOpen(true)}>
+            <button type={'button'} className={'SmallButton HousePointsAdjustment__Open'} onClick={() => setOpen(true)}>
                 Ajuster les points
             </button>
             {open && (

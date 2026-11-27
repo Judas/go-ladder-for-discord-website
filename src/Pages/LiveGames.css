@@ -158,22 +158,6 @@
     border-radius: 50%;
 }
 
-.LiveGameCard__Silhouette {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    border: 1px dashed var(--emperor);
-    background: var(--mine-shaft);
-    color: var(--emperor);
-}
-
-.LiveGameCard__Silhouette svg {
-    width: 20px;
-    height: 20px;
-}
-
 .LiveGameCard__PlayerName {
     max-width: 100%;
     overflow: hidden;

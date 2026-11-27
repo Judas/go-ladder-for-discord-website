@@ -31,5 +31,26 @@ export const withoutHouse = fixtures.withoutHouse;
 /** Never played a ranked game: tierRank 0, rating 0. */
 export const unranked = fixtures.unranked;
 
+/**
+ * Every finished game of a player, GOLD or not: the `recentGames` list. Captured on 27 November 2026 from a local
+ * fulguro-server (branch `feat/profile-all-games`) with `doc/seed-profile-games-dev.sql` applied, untouched.
+ *
+ * The player is `900000000000000051`, synthetic like the others. The six games cover one case each — the seed's header
+ * lists them — and the seventh, unfinished, is absent as it should be. Two things worth knowing when reading it:
+ *
+ * - The JSON **omits null fields**: an outsider's opponent has no `discordId`, `discordName`, `discordAvatar`,
+ *   `tierRank` or `tierName` key at all, an unscored game has no `housePoints`, and a KGS or FOX game no `link`.
+ * - Recaptured the same evening once `link` was added, from the same seed: the games are identical, `link` is the only
+ *   difference. The OGS ids in it are the seed's negative ones, so the links point at no real game.
+ * - Recaptured again for the opponent's `crest`, the seed now putting Test Vega in NEXUS_ALPHA: the three games against
+ *   them carry it, the outsiders' do not.
+ * - Recaptured a third time after `migration retrait fox validation fgc.sql` took FOX out of the FGC view: the FOX
+ *   game (TEST_PG_5) lost its `fgc`, and nothing else moved.
+ * - `totalRankedGames` and `goldRankedGames` are 0, as served: the seed creates `fgc_validity` at zero and FgcService
+ *   had not reached the player before the capture. The `fgc` flag on each game is computed at request time and is
+ *   right; only the counters lag.
+ */
+export const withAllGames = fixtures.withAllGames;
+
 /** `GET /api/tiers` — the eight tiers with their bounds. */
 export const tiers = fixtures.tiers;

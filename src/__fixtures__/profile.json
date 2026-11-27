@@ -373,5 +373,233 @@
       "min": 2200,
       "max": 3000
     }
-  ]
+  ],
+  "withAllGames": {
+    "discordId": "900000000000000051",
+    "discordName": "Test Sirius",
+    "discordAvatar": "https://cdn.discordapp.com/embed/avatars/2.png",
+    "accounts": [
+      {
+        "server": "KGS",
+        "id": "test_sir51",
+        "name": "test_sir51",
+        "rank": "3k",
+        "link": "https://www.gokgs.com/graphPage.jsp?user=test_sir51"
+      },
+      {
+        "server": "OGS",
+        "id": "-900051",
+        "name": "TestSiriusOgs",
+        "rank": "2k",
+        "link": "https://online-go.com/player/-900051"
+      },
+      {
+        "server": "FOX",
+        "id": "TEST_FOX_51",
+        "name": "TestSiriusFox",
+        "rank": "1d",
+        "link": null
+      }
+    ],
+    "rating": 1720.0,
+    "tierRank": 5,
+    "tierName": "Maître",
+    "totalRankedGames": 0,
+    "goldRankedGames": 0,
+    "games": [
+      {
+        "goldId": "TEST_PG_1",
+        "date": "26 Nov",
+        "black": {
+          "discordId": "900000000000000051",
+          "discordName": "Test Sirius",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/2.png",
+          "rating": 1720.0,
+          "tierRank": 5,
+          "tierName": "Maître"
+        },
+        "white": {
+          "discordId": "900000000000000052",
+          "discordName": "Test Vega",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/3.png",
+          "rating": 1500.0,
+          "tierRank": 4,
+          "tierName": "Elite"
+        },
+        "result": "black",
+        "sgf": "(;GM[1]SZ[19])"
+      },
+      {
+        "goldId": "TEST_PG_4",
+        "date": "23 Nov",
+        "black": {
+          "discordId": "900000000000000052",
+          "discordName": "Test Vega",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/3.png",
+          "rating": 1500.0,
+          "tierRank": 4,
+          "tierName": "Elite"
+        },
+        "white": {
+          "discordId": "900000000000000051",
+          "discordName": "Test Sirius",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/2.png",
+          "rating": 1720.0,
+          "tierRank": 5,
+          "tierName": "Maître"
+        },
+        "result": "white",
+        "sgf": "(;GM[1]SZ[13])"
+      }
+    ],
+    "recentGames": [
+      {
+        "goldId": "TEST_PG_1",
+        "date": "26 Nov",
+        "platform": "OGS",
+        "color": "black",
+        "result": "black",
+        "opponent": {
+          "name": "TestVegaOgs",
+          "rank": "5k",
+          "discordId": "900000000000000052",
+          "discordName": "Test Vega",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/3.png",
+          "tierRank": 4,
+          "tierName": "Elite",
+          "crest": {
+            "slug": "NEXUS_ALPHA",
+            "name": "Nexus Alpha",
+            "color": "#7dfffc"
+          }
+        },
+        "gold": true,
+        "fgc": true,
+        "replayable": true,
+        "housePoints": 11,
+        "link": "https://online-go.com/game/-1"
+      },
+      {
+        "goldId": "TEST_PG_2",
+        "date": "25 Nov",
+        "platform": "OGS",
+        "color": "white",
+        "result": "black",
+        "opponent": {
+          "name": "InventedOutsider",
+          "rank": "3k",
+          "discordId": null,
+          "discordName": null,
+          "discordAvatar": null,
+          "tierRank": null,
+          "tierName": null,
+          "crest": null
+        },
+        "gold": false,
+        "fgc": true,
+        "replayable": false,
+        "housePoints": 4,
+        "link": "https://online-go.com/game/-2"
+      },
+      {
+        "goldId": "TEST_PG_3",
+        "date": "24 Nov",
+        "platform": "KGS",
+        "color": "black",
+        "result": "white",
+        "opponent": {
+          "name": "fake_kgs9",
+          "rank": "1k",
+          "discordId": null,
+          "discordName": null,
+          "discordAvatar": null,
+          "tierRank": null,
+          "tierName": null,
+          "crest": null
+        },
+        "gold": false,
+        "fgc": false,
+        "replayable": false,
+        "housePoints": null,
+        "link": null
+      },
+      {
+        "goldId": "TEST_PG_4",
+        "date": "23 Nov",
+        "platform": "OGS",
+        "color": "white",
+        "result": "white",
+        "opponent": {
+          "name": "TestVegaOgs",
+          "rank": "5k",
+          "discordId": "900000000000000052",
+          "discordName": "Test Vega",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/3.png",
+          "tierRank": 4,
+          "tierName": "Elite",
+          "crest": {
+            "slug": "NEXUS_ALPHA",
+            "name": "Nexus Alpha",
+            "color": "#7dfffc"
+          }
+        },
+        "gold": true,
+        "fgc": false,
+        "replayable": true,
+        "housePoints": 4,
+        "link": "https://online-go.com/game/-4"
+      },
+      {
+        "goldId": "TEST_PG_5",
+        "date": "22 Nov",
+        "platform": "FOX",
+        "color": "white",
+        "result": "white",
+        "opponent": {
+          "name": "TestVegaFox",
+          "rank": "2k",
+          "discordId": "900000000000000052",
+          "discordName": "Test Vega",
+          "discordAvatar": "https://cdn.discordapp.com/embed/avatars/3.png",
+          "tierRank": 4,
+          "tierName": "Elite",
+          "crest": {
+            "slug": "NEXUS_ALPHA",
+            "name": "Nexus Alpha",
+            "color": "#7dfffc"
+          }
+        },
+        "gold": true,
+        "fgc": false,
+        "replayable": false,
+        "housePoints": null,
+        "link": null
+      },
+      {
+        "goldId": "TEST_PG_6",
+        "date": "21 Nov",
+        "platform": "OGS",
+        "color": "black",
+        "result": "jigo",
+        "opponent": {
+          "name": "MadeUpRival",
+          "rank": "1d",
+          "discordId": null,
+          "discordName": null,
+          "discordAvatar": null,
+          "tierRank": null,
+          "tierName": null,
+          "crest": null
+        },
+        "gold": false,
+        "fgc": false,
+        "replayable": false,
+        "housePoints": null,
+        "link": "https://online-go.com/game/-6"
+      }
+    ],
+    "house": null,
+    "crest": null,
+    "league": null
+  }
 }

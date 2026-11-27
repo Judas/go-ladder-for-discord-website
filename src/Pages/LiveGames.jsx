@@ -1,6 +1,6 @@
-import { FaArrowUpRightFromSquare, FaUser } from 'react-icons/fa6';
+import { FaArrowUpRightFromSquare } from 'react-icons/fa6';
 
-import Avatar from '../Components/Avatar.jsx';
+import Avatar, { Silhouette } from '../Components/Avatar.jsx';
 import Loader from '../Components/Loader.jsx';
 import useApi from '../hooks/useApi.js';
 
@@ -110,7 +110,7 @@ function Player({ participant, color }) {
             <span className={`LiveGameCard__Stone ${color}`} title={color === 'black' ? 'Noir' : 'Blanc'}>
                 {member
                     ? <Avatar src={member.discordAvatar} size={48} alt={''} className={'LiveGameCard__Avatar'} />
-                    : <span className={'LiveGameCard__Silhouette'} aria-hidden={true}><FaUser /></span>}
+                    : <Silhouette size={48} />}
             </span>
             <span className={'LiveGameCard__PlayerName'}>{displayName(participant)}</span>
             <span className={'LiveGameCard__Rank'}>

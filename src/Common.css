@@ -94,6 +94,19 @@
     right: 0;
 }
 
+/*
+ * The same icon as a real button, so it can be reached with the keyboard. The span version lines up with the title
+ * because it is a `.CardHeader > span` and takes the title's padding and font size; a button does not match that rule,
+ * so it repeats the same box here — change one, change the other.
+ */
+.TootipIcon--button {
+    padding: 1.5rem 0 .5rem 0;
+    font-size: 2rem;
+    font-family: var(--accent-font);
+    background: none;
+    border: 0;
+}
+
 .TootipIcon svg {
     margin-right: 1rem;
     width: 24px;
@@ -334,4 +347,22 @@ a:focus-visible {
 .CardContent {
     margin-top: -48px;
     width: 100%;
+}
+
+/* A discreet secondary action inside a card: "Ajuster les points" on a house, "Afficher les N parties" on the games. */
+.SmallButton {
+    padding: .25rem .625rem;
+    font-family: var(--default-font);
+    font-size: .75rem;
+    color: var(--white-87);
+    background: none;
+    border: 1px solid var(--emperor);
+    border-radius: .25rem;
+    cursor: pointer;
+}
+
+.SmallButton:hover,
+.SmallButton:focus-visible {
+    border-color: var(--sun);
+    color: var(--sun);
 }

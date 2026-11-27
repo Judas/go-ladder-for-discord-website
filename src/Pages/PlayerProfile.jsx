@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { FaCircleInfo } from "react-icons/fa6";
+import { FaCircleInfo, FaCircleQuestion } from "react-icons/fa6";
 
 import { useAuth, useIsSelf } from '../auth.js';
 import { ensureUserId } from '../AuthProfile.js';
@@ -11,7 +11,7 @@ import RowElement from "../Components/Table/RowElement.jsx";
 import ColHeaderElement from "../Components/Table/ColHeaderElement.jsx";
 import CellElement from "../Components/Table/CellElement.jsx";
 import Loader from "../Components/Loader.jsx";
-import Avatar from "../Components/Avatar.jsx";
+import Avatar, { Silhouette } from "../Components/Avatar.jsx";
 import Crest from "../Components/Crest.jsx";
 import HousePointsAdjustment from "../Components/HousePointsAdjustment.jsx";
 import HouseQuiz from "../Components/HouseQuiz.jsx";
@@ -79,10 +79,7 @@ function Profile({player, tiers, period, houses, reload, tooltipHandler}) {
                     <LeagueSection player={player} period={period} reload={reload} />
                 </div>
 
-                <div className={'Card'}>
-                    <h2 className={'CardHeader'}><span>Parties récentes</span></h2>
-                    <GameList player={player} />
-                </div>
+                <RecentGamesCard player={player} />
             </div>
 
             <div className={'PlayerProfile__RightColumn'}>
@@ -1039,50 +1036,164 @@ function PurgePlayerDialog({player, status, report, onCancel, onConfirm, onDone}
     );
 }
 
-function GameList({player}) {
-    if (player.games.length === 0) {
-        return <p className={'NoGame'}>Aucune partie récente</p>;
-    }
+/** How many games the list shows before it asks. A busy player has a hundred in the 32 days the server keeps. */
+const GAMES_SHOWN = 5;
+
+/** The recent games card, with the ? in its header that opens the legend of the tags and the points. */
+function RecentGamesCard({player}) {
+    const [legendVisible, setLegendVisible] = useState(false);
 
     return (
-        <TableElement className={'PlayerProfile__GameList'}>
-            <RowGroupElement className={'ReaderOnly'}>
-                <RowElement>
-                    <ColHeaderElement>Date</ColHeaderElement>
-                    <ColHeaderElement>Résultat</ColHeaderElement>
-                    <ColHeaderElement>Avatar adversaire</ColHeaderElement>
-                    <ColHeaderElement>Nom adversaire</ColHeaderElement>
-                    <ColHeaderElement>Division adversaire</ColHeaderElement>
-                </RowElement>
-            </RowGroupElement>
-            <RowGroupElement className={'PlayerProfile__GameListContent'}>
-                {player.games.map(game => <GameRow key={game.goldId} player={player} game={game} />)}
-            </RowGroupElement>
-        </TableElement>
+        <div className={'Card TootipIconParent'}>
+            <h2 className={'CardHeader'}>
+                <span>Parties récentes</span>
+                <button type={'button'} className={'TootipIcon TootipIcon--button'} aria-label={'Légende des parties'}
+                        onClick={() => setLegendVisible(true)}>
+                    <FaCircleQuestion />
+                </button>
+            </h2>
+            <GameList player={player} />
+            {legendVisible && (
+                <Modal label={'Légende des parties'} onClose={() => setLegendVisible(false)}>
+                    <GameLegend />
+                </Modal>
+            )}
+        </div>
     );
 }
 
-function GameRow({player, game}) {
-    const mainIsBlack = game.black.discordId === player.discordId;
-    const opponent = game.black.discordId === player.discordId ? game.white : game.black;
+function GameLegend() {
+    return (
+        <>
+            <h2>Légende</h2>
+            <ul>
+                <li><span>GOLD</span> : partie contre un autre membre de l&apos;échelle.</li>
+                <li><span>FGC</span> : partie qui compte pour la validation FGC.</li>
+                <li><strong>+N</strong> : points rapportés à sa maison par la partie.</li>
+                <li>Un adversaire <em>hors communauté</em> n&apos;est pas inscrit sur l&apos;échelle</li>
+            </ul>
+        </>
+    );
+}
+
+/**
+ * Every finished game the server keeps for the player, GOLD or not, from `recentGames`.
+ *
+ * Each row carries what the server decided about it, and nothing here re-derives any of it: `gold` (two members),
+ * `fgc` (counts towards the validation, from the same view as the counters), `replayable` (the game page can show
+ * it — not every GOLD game, FOX ones are not on it) and `housePoints` (the stored, already scaled total).
+ *
+ * ⚠ The server's JSON omits null fields, so an outsider's opponent has no `discordId` key at all and an unscored game
+ * no `housePoints`: test them with `== null`, never `=== null`.
+ */
+function GameList({player}) {
+    const [expanded, setExpanded] = useState(false);
+    const games = player.recentGames ?? [];
+
+    if (games.length === 0) {
+        return <p className={'NoGame'}>Aucune partie récente</p>;
+    }
+
+    const shown = expanded ? games : games.slice(0, GAMES_SHOWN);
+
+    return (
+        <>
+            <TableElement className={'PlayerProfile__GameList'}>
+                <RowGroupElement className={'ReaderOnly'}>
+                    <RowElement>
+                        <ColHeaderElement>Date</ColHeaderElement>
+                        <ColHeaderElement>Résultat</ColHeaderElement>
+                        <ColHeaderElement>Avatar adversaire</ColHeaderElement>
+                        <ColHeaderElement>Nom adversaire</ColHeaderElement>
+                        <ColHeaderElement>Maison adversaire</ColHeaderElement>
+                        <ColHeaderElement>Niveau adversaire</ColHeaderElement>
+                        <ColHeaderElement>Validation</ColHeaderElement>
+                        <ColHeaderElement>Points de maison</ColHeaderElement>
+                    </RowElement>
+                </RowGroupElement>
+                <RowGroupElement className={'PlayerProfile__GameListContent'}>
+                    {shown.map(game => <GameRow key={game.goldId} game={game} />)}
+                </RowGroupElement>
+            </TableElement>
+            {games.length > GAMES_SHOWN && (
+                <button type="button" className={'SmallButton PlayerProfile__GameMore'} onClick={() => setExpanded(!expanded)}>
+                    {expanded ? 'Afficher moins' : `Afficher les ${games.length} parties`}
+                </button>
+            )}
+        </>
+    );
+}
+
+function GameRow({game}) {
+    const {opponent} = game;
+    const mainIsBlack = game.color === 'black';
     const mainResult = game.result === "jigo" ? 'draw' :
                     (mainIsBlack && game.result === "black") || (!mainIsBlack && game.result === "white") ? 'victory' :
                     'defeat';
+    const member = opponent.discordId != null;
+    const name = member ? opponent.discordName : opponent.name;
+    // The site's own replay page first; failing that, the game's page on OGS. KGS and FOX have neither: no link.
+    const external = !game.replayable && game.link != null;
+
     return (
-        <RowElement className={'PlayerProfile__GameItem'}>
+        <RowElement className={`PlayerProfile__GameItem ${game.replayable || external ? 'PlayerProfile__GameItem--linked' : ''}`}>
             <CellElement className={'PlayerProfile__GameDate'}>{game.date}</CellElement>
             <CellElement className={'PlayerProfile__GameResult'}><span className={mainResult} /></CellElement>
             <CellElement className={'PlayerProfile__GameAvatar'}>
-                <Avatar src={opponent.discordAvatar} alt={`avatar ${opponent.discordName}`} className={'PlayerProfile__GameAvatarPicture'}/>
+                {member
+                    ? <Avatar src={opponent.discordAvatar} alt={`avatar ${name}`} className={'PlayerProfile__GameAvatarPicture'}/>
+                    : <Silhouette size={40} />}
             </CellElement>
-            <CellElement className={'PlayerProfile__GameName'}>{opponent.discordName}</CellElement>
+            <CellElement className={'PlayerProfile__GameName'}>
+                <span>{name}</span>
+                <span className={'PlayerProfile__GamePlatform'}>
+                    {game.platform}
+                    {!member && <> · <em>hors communauté</em></>}
+                </span>
+            </CellElement>
+            <CellElement className={'PlayerProfile__GameHouse'}>
+                {/* The house they are in today, as on the players list — not necessarily the one they played for. */}
+                {opponent.crest != null && (
+                    <span title={opponent.crest.name}>
+                        <Crest slug={opponent.crest.slug} name={opponent.crest.name} size={28} small={true} />
+                    </span>
+                )}
+            </CellElement>
             <CellElement className={'PlayerProfile__GameTier'}>
-                <img width="48" height="48" src={`/shields/shield-${opponent.tierRank}.svg`} alt={opponent.tierName}/>
-                <p>{opponent.tierName}</p>
+                {opponent.tierRank != null
+                    ? <>
+                        <img width="32" height="32" src={`/shields/shield-${opponent.tierRank}.svg`} alt={opponent.tierName}/>
+                        <p className={'PlayerProfile__GameTierName'}>{opponent.tierName}</p>
+                    </>
+                    // An outsider, or a member the ladder has not rated yet: the rank their server gave them.
+                    : <p className={'PlayerProfile__GameRank'}>{opponent.rank}</p>}
             </CellElement>
-            <Link to={`/game/${game.goldId}`} />
+            <CellElement className={'PlayerProfile__GameTags'}>
+                {game.gold && <span className={'PlayerProfile__GameTag'} title={'Partie entre deux membres de l\'échelle'}>GOLD</span>}
+                {game.fgc && <span className={'PlayerProfile__GameTag'} title={'Compte pour la validation FGC'}>FGC</span>}
+            </CellElement>
+            <CellElement className={'PlayerProfile__GamePoints'}>
+                <HousePoints points={game.housePoints} />
+            </CellElement>
+            {game.replayable && <Link to={`/game/${game.goldId}`} aria-label={'Voir la partie'} />}
+            {external && (
+                <a href={game.link} target={'_blank'} rel={'noopener noreferrer'}
+                   aria-label={`Voir la partie sur ${game.platform}`} />
+            )}
         </RowElement>
     );
+}
+
+/**
+ * The house points a game earned, printed as the server stored them: never recomputed, and never added up here —
+ * `total` already holds the board-size division. Null is a game that was never scored, which is not the same as zero.
+ */
+function HousePoints({points}) {
+    if (points == null) {
+        return <span className={'PlayerProfile__GamePointsNone'} title={'Aucun point de maison'}>—</span>;
+    }
+    const text = points > 0 ? `+${points}` : points < 0 ? `−${Math.abs(points)}` : '0';
+    return <span title={'Points de maison'}>{text}</span>;
 }
 
 /**
