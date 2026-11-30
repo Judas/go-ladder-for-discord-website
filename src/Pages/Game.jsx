@@ -119,7 +119,7 @@ function Side({player, colour, won, captures, toPlay}) {
             <span className={'Game__SideTier'}>{player.tierName}</span>
             <span className={'Game__Captures Numeric'}>
                 {captures ?? 0}
-                <small>prise{(captures ?? 0) > 1 ? 's' : ''}</small>
+                <small>capture{(captures ?? 0) > 1 ? 's' : ''}</small>
             </span>
             {toPlay && <span className={'ReaderOnly'}>, au trait</span>}
         </div>
