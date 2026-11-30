@@ -137,3 +137,39 @@ describe('Game', () => {
         expect(within(info).queryByRole('link')).not.toBeInTheDocument();
     });
 });
+
+describe('Game board', () => {
+    afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+    /** The WGo player the page built, caught on its way through the constructor. */
+    const spyPlayer = () => {
+        const Real = window.WGo.Player;
+        let built;
+        vi.spyOn(window.WGo, 'Player').mockImplementation(function (config) {
+            built = new Real(config);
+            return built;
+        });
+        return () => built;
+    };
+    const markers = player => player.board.objects.filter(o => typeof o.type === 'object');
+
+    it('marks the stone just played with one dot of its own, never WGo\'s circle', async () => {
+        const player = spyPlayer();
+        render();
+        await screen.findByRole('slider', { name: 'Coup' });
+
+        expect(player().config.markLastMove).toBe(false);
+        expect(player().board.objects.filter(o => o.type === 'CR')).toEqual([]);
+        expect(markers(player())).toEqual([]);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Coup suivant' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Coup suivant' }));
+        // Move 2 is W[dd]: column d, row d — (3, 3). One dot, the first one gone.
+        expect(markers(player())).toHaveLength(1);
+        expect(markers(player())[0]).toMatchObject({ x: 3, y: 3 });
+
+        // Move 6 is a pass: no stone, so no dot.
+        fireEvent.change(screen.getByRole('slider', { name: 'Coup' }), { target: { value: '6' } });
+        expect(markers(player())).toEqual([]);
+    });
+});

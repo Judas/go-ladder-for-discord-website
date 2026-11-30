@@ -18,6 +18,8 @@ import { BOARD_STYLES, DEFAULT_BOARD_STYLE } from '../goBoardStyles.js';
  *   scroll whenever the pointer crosses the board.
  * - `enableKeys: false` — it would take `document.onkeydown` for itself, arrow keys included, on every page until
  *   reload. The game page binds its own keys.
+ * - `markLastMove: false`, when the style brings its own marker for the stone just played (see goBoardStyles.js):
+ *   WGo's is a circle it hardcodes, so it is turned off and the style's is placed here on every update instead.
  */
 export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
     const boardRef = useRef(null);
@@ -30,7 +32,21 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
         if (!WGo || !container || !sgf) { return undefined; }
 
         const style = BOARD_STYLES[styleKey] ?? BOARD_STYLES[DEFAULT_BOARD_STYLE];
+        const marker = style.lastMove ? style.lastMove() : null;
+        let placed = null;
         let record = null;
+
+        // The style's marker on the stone just played: the previous one taken off, the new one put on. None on a
+        // pass, nor at the start, where there is no stone to mark.
+        const mark = player => {
+            if (!marker) { return; }
+            if (placed) { player.board.removeObject(placed); placed = null; }
+            const move = player.kifuReader.node.move;
+            if (move && !move.pass) {
+                placed = { x: move.x, y: move.y, type: marker };
+                player.board.addObject(placed);
+            }
+        };
 
         const snapshot = player => {
             const reader = player.kifuReader;
@@ -49,9 +65,13 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
                 enableWheel: false,
                 lockScroll: false,
                 enableKeys: false,
+                markLastMove: !marker,
                 board: style.board(WGo),
                 kifuLoaded: event => { record = readRecord(event.kifu); },
-                update: event => setState(snapshot(event.target)),
+                update: event => {
+                    mark(event.target);
+                    setState(snapshot(event.target));
+                },
             });
         } catch {
             // A record WGo cannot read throws out of the constructor. Reported from a microtask, like useApi's
