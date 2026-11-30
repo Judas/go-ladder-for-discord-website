@@ -44,4 +44,12 @@ describe('AccountLink', () => {
             }),
         })));
     });
+
+    it('leads back to the account tab of one\'s own profile', async () => {
+        stubApi({ '/api/accounts': ['KGS', 'OGS', 'FOX'] });
+        renderAt(<AccountLink />, { path: '/link' });
+
+        expect(await screen.findByRole('link', { name: '← Retour au profil' }))
+            .toHaveAttribute('href', `/player/${PROFILE.discordId}/compte`);
+    });
 });

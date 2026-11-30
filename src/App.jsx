@@ -17,7 +17,7 @@ import Lore from './Pages/Lore.jsx';
 import NotFound from './Pages/NotFound.jsx';
 import LeagueSession from './Pages/LeagueSession.jsx';
 import PlayerList from './Pages/PlayerList.jsx';
-import PlayerProfile from './Pages/PlayerProfile.jsx';
+import PlayerProfile from './Pages/PlayerProfile/index.jsx';
 
 import './App.css';
 import './Common.css';
@@ -32,7 +32,7 @@ export default function App() {
                     <Route path="/game/:gameId" element={<Game/>}/>
 
                     <Route path="/players" element={<PlayerList/>}/>
-                    <Route path="/player/:playerId" element={<PlayerProfile/>}/>
+                    <Route path="/player/:playerId/:tab?" element={<PlayerProfile/>}/>
 
                     <Route path="/auth/discord" element={<DiscordAuth/>}/>
                     <Route path="/link" element={<AccountLink/>}/>

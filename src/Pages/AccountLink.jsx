@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from 'react-router-dom';
 import { useAuth } from '../auth.js';
 
 import Loader from "../Components/Loader.jsx";
@@ -17,6 +18,7 @@ export default function AccountLink() {
     } else {
         return ( 
             <section className={'AccountLink Container'}>
+                <Link to={`/player/${profile.discordId}/compte`} className={'AccountLink__Back'}>← Retour au profil</Link>
                 <h2 className={'PageTitle PageTitle--standalone'}>Lier un compte</h2>
                 <AccountLinkForm accounts={accounts} profile={profile}/>
             </section>

@@ -1,0 +1,339 @@
+/* The "Compte" tab: linked accounts, FGC validation, and the administrator's purge. */
+
+/* ---- accounts ---- */
+
+.PlayerProfile__AccountList {
+    width: 100%;
+}
+
+.PlayerProfile__AccountItem {
+    position: relative;
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) auto auto;
+    grid-template-areas: 'server pseudo rank admin';
+    gap: var(--space-3);
+    align-items: center;
+    min-height: 52px;
+    padding: var(--space-1) var(--space-4);
+    color: var(--text);
+    border-top: 1px solid var(--border);
+}
+
+.PlayerProfile__AccountItem > [role='gridcell'] {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+}
+
+/* The whole row leads to the account on its server, when the server has a page to lead to (FOX has none). */
+.PlayerProfile__AccountItem > a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+
+.PlayerProfile__AccountItem > a:focus-visible {
+    outline: none;
+}
+
+.PlayerProfile__AccountItem > a:focus-visible::before {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .PlayerProfile__AccountItem:has(> a):hover {
+        background: var(--surface-2);
+    }
+}
+
+.PlayerProfile__AccountItem > .PlayerProfile__AccountServer {
+    grid-area: server;
+    justify-content: center;
+    padding: 3px 0;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    border-radius: 4px;
+}
+
+.PlayerProfile__AccountItem > .PlayerProfile__AccountPseudo {
+    grid-area: pseudo;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+}
+
+.PlayerProfile__AccountItem > .PlayerProfile__AccountRank {
+    grid-area: rank;
+    color: var(--text-muted);
+}
+
+.PlayerProfile__AccountItem > .PlayerProfile__AccountAdmin {
+    grid-area: admin;
+}
+
+/* Above the row's overlay link, so it can be pressed without following the link. */
+.PlayerProfile__AccountUnlink {
+    position: relative;
+    z-index: 1;
+}
+
+.NoAccount {
+    margin: 0;
+    padding: var(--space-5);
+    text-align: center;
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.AddAccount {
+    display: flex;
+    margin: var(--space-3) var(--space-4) var(--space-4);
+}
+
+/* ---- FGC validation ---- */
+
+.PlayerProfile__Stability {
+    width: 100%;
+    margin: 0;
+}
+
+.PlayerProfile__StabilityItem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--space-2) var(--space-3);
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border);
+}
+
+.PlayerProfile__StabilityText {
+    font-size: var(--text-s);
+}
+
+.PlayerProfile__StabilityHighlight {
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    padding-top: 3px;
+}
+
+.PlayerProfile__StabilityItem.valid .PlayerProfile__StabilityHighlight {
+    color: var(--success);
+}
+
+.PlayerProfile__StabilityBar {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-3);
+    overflow: hidden;
+}
+
+.PlayerProfile__StabilityBar::before {
+    content: '';
+    display: block;
+    width: var(--progress, 0%);
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.PlayerProfile__StabilityItem.valid .PlayerProfile__StabilityBar::before {
+    background: var(--success);
+}
+
+.PlayerProfile__GoldTag {
+    padding: 1px 5px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .06em;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-radius: 4px;
+    vertical-align: 1px;
+}
+
+.PlayerProfile__Rules {
+    width: 100%;
+    border-top: 1px solid var(--border);
+}
+
+.PlayerProfile__Rules summary {
+    display: flex;
+    align-items: center;
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    font-size: var(--text-s);
+    font-weight: 700;
+    color: var(--accent);
+    cursor: pointer;
+    list-style: none;
+}
+
+.PlayerProfile__Rules summary::-webkit-details-marker {
+    display: none;
+}
+
+.PlayerProfile__Rules summary::after {
+    content: '▾';
+    margin-left: var(--space-2);
+}
+
+.PlayerProfile__Rules[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.PlayerProfile__Rules summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.PlayerProfile__RulesBody {
+    padding: 0 var(--space-4) var(--space-4);
+    font-size: var(--text-s);
+    color: var(--text-muted);
+}
+
+.PlayerProfile__RulesBody p {
+    margin: 0 0 var(--space-2);
+}
+
+.PlayerProfile__RulesBody ul {
+    margin: 0 0 var(--space-3);
+    padding-left: var(--space-5);
+}
+
+/* ---- administration ---- */
+
+.PlayerProfile__AdminCard {
+    border-color: color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+
+.PlayerProfile__PurgeZone {
+    display: grid;
+    gap: var(--space-3);
+    justify-items: start;
+    width: 100%;
+    padding: var(--space-2) var(--space-4) var(--space-4);
+}
+
+.PlayerProfile__PurgeIntro {
+    margin: 0;
+    font-size: var(--text-s);
+    color: var(--text-muted);
+}
+
+/* ---- the two confirmation dialogs: unlink and purge ---- */
+
+.PlayerProfile__UnlinkOverlay,
+.PlayerProfile__PurgeOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal);
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background: rgba(0, 0, 0, .75);
+}
+
+.PlayerProfile__UnlinkDialog,
+.PlayerProfile__PurgeDialog {
+    width: min(100%, 30rem);
+    max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+    padding: var(--space-5);
+    color: var(--text);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    box-shadow: 0 1rem 3rem rgba(0, 0, 0, .5);
+}
+
+.PlayerProfile__UnlinkDialog h3,
+.PlayerProfile__PurgeDialog h3 {
+    margin: 0 0 var(--space-4);
+    font: 600 var(--text-2xl) / 1 var(--accent-font);
+    color: var(--accent);
+}
+
+.PlayerProfile__UnlinkDialog dl,
+.PlayerProfile__PurgeDialog dl {
+    display: grid;
+    gap: var(--space-2);
+    margin: var(--space-4) 0;
+}
+
+.PlayerProfile__UnlinkDialog dl div,
+.PlayerProfile__PurgeDialog dl div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: var(--space-2);
+}
+
+/* Wider than the unlink dialog's 6rem: these labels head a sentence, not an identifier. */
+.PlayerProfile__PurgeDialog dl div {
+    grid-template-columns: 7rem 1fr;
+}
+
+.PlayerProfile__UnlinkDialog dt,
+.PlayerProfile__PurgeDialog dt {
+    font-weight: 700;
+}
+
+.PlayerProfile__UnlinkDialog dd,
+.PlayerProfile__PurgeDialog dd {
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.PlayerProfile__PurgeWarning {
+    margin: var(--space-2) 0 0;
+}
+
+.PlayerProfile__UnlinkActions,
+.PlayerProfile__PurgeActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--space-3);
+    margin-top: var(--space-5);
+}
+
+.PlayerProfile__UnlinkActions button,
+.PlayerProfile__PurgeActions button {
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    font: 700 var(--text-s) var(--default-font);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    cursor: pointer;
+}
+
+/* The last button is the one that acts — and in both dialogs, the act is destructive. */
+.PlayerProfile__UnlinkActions button:last-child,
+.PlayerProfile__PurgeActions button:last-child {
+    color: var(--text);
+    background: var(--danger);
+    border-color: var(--danger);
+}
+
+/* …except once the purge is done, when the only button left leads back to the list. */
+.PlayerProfile__PurgeActions button:only-child {
+    color: var(--on-accent);
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+.PlayerProfile__UnlinkActions button:disabled,
+.PlayerProfile__PurgeActions button:disabled {
+    opacity: .5;
+    cursor: default;
+}

@@ -1,0 +1,122 @@
+/*
+ * The profile page: header, tab strip, then the active tab. One column on a phone; from 1024px the games tab gets a
+ * summary column beside it, and the other tabs lay their cards out in two columns.
+ */
+.PlayerProfile {
+    width: min(100%, 64rem);
+    margin: 0 auto;
+    padding-bottom: var(--space-6);
+}
+
+.PlayerProfile__Panel,
+.PlayerProfile__Overview {
+    display: grid;
+    gap: var(--space-4);
+    align-items: start;
+    padding: var(--space-4) max(var(--space-3), env(safe-area-inset-right, 0px)) 0 max(var(--space-3), env(safe-area-inset-left, 0px));
+}
+
+/* Cards in a tab fill its width and own their spacing through the grid gap. */
+.PlayerProfile__Panel > .Card,
+.PlayerProfile__Overview > .Card {
+    margin: 0;
+    align-items: stretch;
+}
+
+@media (min-width: 640px) {
+    .PlayerProfile__Panel,
+    .PlayerProfile__Overview {
+        padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
+        padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+    }
+}
+
+@media (min-width: 1024px) {
+    .PlayerProfile__Panel {
+        grid-template-columns: 1fr 1fr;
+        padding-top: var(--space-5);
+    }
+
+    .PlayerProfile__Overview {
+        grid-template-columns: minmax(0, 1.7fr) minmax(16rem, 1fr);
+        padding-top: var(--space-5);
+    }
+}
+
+/* ---- summary column, beside the games from 1024px ---- */
+
+.PlayerProfile__Summary {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .PlayerProfile__Summary {
+        display: grid;
+        gap: var(--space-4);
+        position: sticky;
+        top: calc(var(--header-height) + 48px + var(--space-4));
+    }
+}
+
+/* `.Card.` in front: `.Card` sets its own alignment, and the two would otherwise tie on specificity. */
+.Card.PlayerProfile__SummaryCard {
+    margin: 0;
+    padding: var(--space-4);
+    gap: var(--space-3);
+    align-items: stretch;
+    color: var(--text);
+    text-decoration: none;
+    border-color: color-mix(in srgb, var(--house-color, var(--border)) 50%, var(--border));
+}
+
+@media (hover: hover) {
+    .PlayerProfile__SummaryCard:hover {
+        border-color: var(--accent);
+    }
+}
+
+.PlayerProfile__SummaryCard:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.PlayerProfile__SummaryTitle {
+    font: 600 var(--text-l) / 1 var(--accent-font);
+    letter-spacing: .02em;
+    color: var(--text-muted);
+}
+
+.PlayerProfile__SummaryHouse {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+.PlayerProfile__SummaryHouse > span {
+    display: grid;
+    gap: 2px;
+}
+
+.PlayerProfile__SummaryHouseName {
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    padding-top: 3px;
+    color: var(--text);
+}
+
+.PlayerProfile__SummaryFigures,
+.PlayerProfile__SummaryEmpty {
+    font-size: var(--text-s);
+    color: var(--text-muted);
+}
+
+.PlayerProfile__SummaryRule {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-3);
+    font-size: var(--text-s);
+}
+
+.PlayerProfile__SummaryRule .Numeric {
+    font: 600 var(--text-l) / 1 var(--accent-font);
+}

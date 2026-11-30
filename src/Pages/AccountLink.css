@@ -86,3 +86,14 @@
         margin: .5rem;
     }
 }
+
+/* The way back to the tab this page is reached from; it used to be a dead end. */
+.AccountLink__Back {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    margin-top: var(--space-2);
+    font-size: var(--text-s);
+    color: var(--accent);
+    text-decoration: none;
+}

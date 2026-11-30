@@ -2,11 +2,12 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import PlayerProfile from './PlayerProfile.jsx';
-import { tiers, unranked, withAllGames, withHouseAndLeague, withHouseOnly, withoutHouse } from '../__fixtures__/profile.js';
-import { housesPopulated } from '../__fixtures__/houses.js';
-import { HOUSE_QUIZ_POOL, QUIZ_LENGTH } from '../houseQuiz.js';
-import { expectNoConsoleErrors, renderAt, stubApi } from '../testUtils.jsx';
+import PlayerProfile from './index.jsx';
+import { GAMES_SHOWN } from './GamesTab.jsx';
+import { tiers, unranked, withAllGames, withHouseAndLeague, withHouseOnly, withoutHouse } from '../../__fixtures__/profile.js';
+import { housesPopulated } from '../../__fixtures__/houses.js';
+import { HOUSE_QUIZ_POOL, QUIZ_LENGTH } from '../../houseQuiz.js';
+import { expectNoConsoleErrors, renderAt, stubApi } from '../../testUtils.jsx';
 
 /**
  * The period is not on the profile — it rides on the `house` and `league` blocks, and both are null exactly when
@@ -15,7 +16,7 @@ import { expectNoConsoleErrors, renderAt, stubApi } from '../testUtils.jsx';
  * The same response carries the four houses, which both the entry questionnaire and a summer `CHANGE` need to name a
  * destination: the captured list, so a slug the site writes down and no longer exists shows up as a failure here.
  */
-const render = (profile, { period = 'VACATION', ...overrides } = {}) => {
+const renderProfile = (profile, { period = 'VACATION', tab, ...overrides } = {}) => {
     const fetchStub = stubApi({
         '/api/player/': profile,
         '/api/tiers': tiers,
@@ -24,9 +25,17 @@ const render = (profile, { period = 'VACATION', ...overrides } = {}) => {
         '/api/league/join': {},
         ...overrides,
     });
-    const view = renderAt(<PlayerProfile />, { path: `/player/${profile.discordId}`, route: '/player/:playerId' });
+    const path = tab ? `/player/${profile.discordId}/${tab}` : `/player/${profile.discordId}`;
+    const view = renderAt(<PlayerProfile />, { path, route: '/player/:playerId/:tab?' });
     return Object.assign(fetchStub, { unmount: view.unmount });
 };
+
+/**
+ * The profile is three tabs, and only the active one is rendered: each block of tests renders on the tab its
+ * subject lives on. `render` is shadowed per describe with the right tab; the default, no tab, is the games.
+ */
+const onTab = tab => (profile, options = {}) => renderProfile(profile, { tab, ...options });
+const render = onTab(undefined);
 
 /** The house lore the page displays comes from /api/houses, so the tests read it from the same place. */
 const houseNamed = slug => housesPopulated.houses.find(house => house.slug === slug);
@@ -77,6 +86,8 @@ describe('PlayerProfile', () => {
      * must not reach the network.
      */
     describe('admin player purge', () => {
+        const render = onTab('compte');
+
         const purged = { discordId: '900000000000000001', deleted: { house_members: 1, house_points: 3, discord_user_info: 1 } };
 
         it('shows the purge button only to an administrator', async () => {
@@ -190,6 +201,8 @@ describe('PlayerProfile', () => {
      * what reaches the server.
      */
     describe('admin league removal', () => {
+        const render = onTab('maison');
+
         const removeCalls = fetchStub => fetchStub.mock.calls.filter(([url]) => String(url).includes('/api/admin/league/remove'));
 
         it('shows the removal only to an administrator, and not on their own profile', async () => {
@@ -255,6 +268,8 @@ describe('PlayerProfile', () => {
      * the stubs carry a status only and no invented body.
      */
     describe('admin house points adjustment', () => {
+        const render = onTab('maison');
+
         const adjustCalls = fetchStub => fetchStub.mock.calls.filter(([url]) => String(url).includes('/api/admin/house/points'));
         const open = async () => {
             await userEvent.click(await screen.findByRole('button', { name: 'Ajuster les points' }));
@@ -365,6 +380,8 @@ describe('PlayerProfile', () => {
     });
 
     describe('admin account unlinking', () => {
+        const render = onTab('compte');
+
         it('shows unlink controls only to an administrator', async () => {
             const regularView = render(withHouseAndLeague);
             await screen.findByText(withHouseAndLeague.tierName);
@@ -522,6 +539,8 @@ describe('PlayerProfile', () => {
     });
 
     describe('house', () => {
+        const render = onTab('maison');
+
         it('shows the house, the rank in it and the points earned', async () => {
             render(withHouseAndLeague);
             await screen.findByText(withHouseAndLeague.tierName);
@@ -871,6 +890,8 @@ describe('PlayerProfile', () => {
     });
 
     describe('league', () => {
+        const render = onTab('maison');
+
         it('shows the rank and the renown earned', async () => {
             render(withHouseAndLeague);
             await screen.findByText(withHouseAndLeague.tierName);
@@ -1036,16 +1057,91 @@ describe('PlayerProfile', () => {
         });
     });
 
-    /** The other three sections are untouched by this iteration and must stay that way. */
-    describe('untouched sections', () => {
-        it('still shows accounts, FGC validation and recent games', async () => {
+    /**
+     * The header is the same on every tab; the tabs each own their sections, and only the active one is rendered.
+     */
+    describe('header and tabs', () => {
+        const tabs = () => screen.getByRole('navigation', { name: 'Profil' });
+
+        it('opens on the games, with the identity above the tabs, and warns about nothing', async () => {
+            await expectNoConsoleErrors(async () => {
+                render(withHouseAndLeague);
+                await screen.findByText(withHouseAndLeague.tierName);
+            });
+
+            expect(screen.getByRole('heading', { name: withHouseAndLeague.discordName })).toBeInTheDocument();
+            expect(within(tabs()).getAllByRole('link').map(link => link.textContent))
+                .toEqual(['Parties', 'Maison & Ligue', 'Compte']);
+            expect(within(tabs()).getByRole('link', { name: 'Parties' })).toHaveAttribute('aria-current', 'page');
+
+            expect(screen.getByRole('heading', { name: 'Parties récentes' })).toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: 'Comptes' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: 'Ligue' })).not.toBeInTheDocument();
+        });
+
+        it.each([
+            ['maison', ['Maison', 'Ligue'], ['Parties récentes', 'Comptes']],
+            ['compte', ['Comptes', 'Validation FGC'], ['Parties récentes', 'Ligue']],
+        ])('renders the %s tab alone, and warns about nothing', async (tab, shown, absent) => {
+            await expectNoConsoleErrors(async () => {
+                renderProfile(withHouseAndLeague, { tab });
+                await screen.findByText(withHouseAndLeague.tierName);
+            });
+
+            for (const name of shown) { expect(screen.getByRole('heading', { name })).toBeInTheDocument(); }
+            for (const name of absent) { expect(screen.queryByRole('heading', { name })).not.toBeInTheDocument(); }
+        });
+
+        it('sends an unknown tab back to the profile itself', async () => {
+            renderProfile(withHouseAndLeague, { tab: 'nimporte' });
+
+            expect(await screen.findByRole('heading', { name: 'Parties récentes' })).toBeInTheDocument();
+            expect(within(tabs()).getByRole('link', { name: 'Parties' })).toHaveAttribute('aria-current', 'page');
+        });
+
+        it('switches tab from the strip, and from the two chips of the header', async () => {
             render(withHouseAndLeague);
             await screen.findByText(withHouseAndLeague.tierName);
 
-            expect(screen.getByText('Comptes')).toBeInTheDocument();
-            expect(screen.getByText('Validation FGC')).toBeInTheDocument();
-            expect(screen.getByText('Parties récentes')).toBeInTheDocument();
+            await userEvent.click(within(tabs()).getByRole('link', { name: 'Compte' }));
+            expect(await screen.findByRole('heading', { name: 'Comptes' })).toBeInTheDocument();
+
+            await userEvent.click(screen.getByRole('link', { name: new RegExp(withHouseAndLeague.house.name) }));
+            expect(await screen.findByRole('heading', { name: 'Ligue' })).toBeInTheDocument();
+            expect(within(tabs()).getByRole('link', { name: 'Maison & Ligue' })).toHaveAttribute('aria-current', 'page');
+
+            await userEvent.click(screen.getByRole('link', { name: /validé FGC/i }));
+            expect(await screen.findByRole('heading', { name: 'Validation FGC' })).toBeInTheDocument();
         });
+
+        it('says whether the player is FGC-valid in the header, by the thresholds of src/fgc.js', async () => {
+            const view = render({ ...withHouseAndLeague, totalRankedGames: 4, goldRankedGames: 2 });
+            expect(await screen.findByRole('link', { name: /^Validé FGC$/ })).toBeInTheDocument();
+            view.unmount();
+
+            render({ ...withHouseAndLeague, totalRankedGames: 4, goldRankedGames: 1 });
+            expect(await screen.findByRole('link', { name: /Non validé FGC/ })).toBeInTheDocument();
+        });
+
+        it('shows how far the next tier is, and no bar for an unranked player', async () => {
+            const view = render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            const index = tiers.findIndex(tier => tier.rank === withHouseAndLeague.tierRank);
+            const next = tiers[index + 1];
+            const rating = Math.round(withHouseAndLeague.rating);
+            expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', String(rating));
+            expect(screen.getByText(`${next.min - rating} pts avant ${next.name}`)).toBeInTheDocument();
+            view.unmount();
+
+            render(unranked);
+            await screen.findByText('[Non classé]');
+            expect(screen.queryByRole('progressbar')).not.toBeInTheDocument();
+        });
+    });
+
+    describe('account tab', () => {
+        const render = onTab('compte');
 
         /**
          * The threshold is only worth printing while it is a target. Once met, "5/4" reads like a cap that has been
@@ -1059,6 +1155,94 @@ describe('PlayerProfile', () => {
             expect(screen.getByText('5')).toBeInTheDocument();
             expect(screen.queryByText('5/2')).not.toBeInTheDocument();
         });
+
+        /** On the page, in a disclosure: it used to be a modal behind an icon no keyboard could reach. */
+        it('keeps the game-validity rules in a disclosure under the counters', async () => {
+            render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            const summary = screen.getByText('Quelles parties comptent ?');
+            const details = summary.closest('details');
+            expect(details).not.toHaveAttribute('open');
+            await userEvent.click(summary);
+            expect(details).toHaveAttribute('open');
+            expect(within(details).getByText('Komi compris entre 6 et 9')).toBeInTheDocument();
+        });
+
+        it('links to the account linking page on one\'s own profile only', async () => {
+            const view = render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+            expect(screen.queryByRole('link', { name: 'Lier un compte' })).not.toBeInTheDocument();
+            view.unmount();
+
+            signInAs(withHouseAndLeague.discordId);
+            render(withHouseAndLeague);
+            expect(await screen.findByRole('link', { name: 'Lier un compte' })).toHaveAttribute('href', '/link');
+        });
+
+        it('keeps the administration card from anyone but an administrator', async () => {
+            signInAs(withHouseAndLeague.discordId);
+            render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            expect(screen.queryByRole('heading', { name: 'Administration' })).not.toBeInTheDocument();
+        });
+    });
+
+    /**
+     * The season's matches, under the league figures. Captured matches all have a winner, so the no-winner states are
+     * derived from them here — the shape is the server's, only `won`/`result`/`award` are set by hand.
+     */
+    describe('league matches', () => {
+        const render = onTab('maison');
+        const matches = withHouseAndLeague.league.matches;
+        const list = () => screen.getByRole('list', { name: 'Matchs de la saison' });
+
+        it('lists the matches latest session first, with the outcome from the player\'s side', async () => {
+            render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            const items = within(list()).getAllByRole('listitem');
+            expect(items).toHaveLength(matches.length);
+            const sessions = items.map(item => within(item).getAllByRole('link')[0].textContent);
+            expect(sessions).toEqual([...matches].sort((a, b) => b.session - a.session).map(m => `S${m.session}`));
+
+            for (const match of matches) {
+                const item = items.find(i => within(i).getAllByRole('link')[0].textContent === `S${match.session}`);
+                expect(within(item).getByText(match.won ? 'Victoire' : 'Défaite')).toBeInTheDocument();
+                expect(within(item).getByRole('link', { name: match.opponent.discordName }))
+                    .toHaveAttribute('href', `/player/${match.opponent.discordId}`);
+            }
+        });
+
+        it('never reads a match with no winner as a defeat', async () => {
+            const [first, second, third, fourth] = matches;
+            const league = {
+                ...withHouseAndLeague.league,
+                matches: [
+                    { ...first, won: undefined, result: undefined },
+                    { ...second, won: undefined, result: 'unplayed' },
+                    { ...third, won: undefined, result: 'jigo' },
+                    { ...fourth, won: true, result: 'adjudicated', award: 'WINNER' },
+                ],
+            };
+            render({ ...withHouseAndLeague, league });
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            expect(within(list()).queryByText('Défaite')).not.toBeInTheDocument();
+            expect(within(list()).getByText('À jouer')).toBeInTheDocument();
+            expect(within(list()).getByText('Non jouée')).toBeInTheDocument();
+            expect(within(list()).getByText('Sans vainqueur')).toBeInTheDocument();
+            expect(within(list()).getByText('Vainqueur')).toBeInTheDocument();
+        });
+
+        it('prints the lost count beside the others', async () => {
+            render(withHouseAndLeague);
+            await screen.findByText(withHouseAndLeague.tierName);
+
+            const { lost } = withHouseAndLeague.league;
+            expect(screen.getByText(new RegExp(`${lost} perdus?`))).toBeInTheDocument();
+        });
     });
 
     /**
@@ -1069,8 +1253,6 @@ describe('PlayerProfile', () => {
         const rowOf = element => element.closest('[role="row"]');
         /** The three games against the member Test Vega, most recent first: OGS 19x19, OGS 13x13, FOX. */
         const vegaRows = () => screen.getAllByText('Test Vega').map(rowOf);
-        /** The fixture has six games and the card shows five: the sixth, against MadeUpRival, is behind the button. */
-        const showAll = () => userEvent.click(screen.getByRole('button', { name: 'Afficher les 6 parties' }));
 
         it('lists GOLD and non-GOLD games alike, and warns about nothing', async () => {
             await expectNoConsoleErrors(async () => {
@@ -1081,10 +1263,9 @@ describe('PlayerProfile', () => {
             expect(screen.getAllByText('Test Vega')).toHaveLength(3);
             expect(screen.getByText('InventedOutsider')).toBeInTheDocument();
             expect(screen.getByText('fake_kgs9')).toBeInTheDocument();
-            expect(screen.queryByText('MadeUpRival')).not.toBeInTheDocument();
-
-            await showAll();
+            // Six games, under the ten the tab shows before asking: all of them at once, and no button.
             expect(screen.getByText('MadeUpRival')).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /Afficher les/ })).not.toBeInTheDocument();
         });
 
         it('shows an outsider by their server name and rank, with no shield', async () => {
@@ -1145,7 +1326,6 @@ describe('PlayerProfile', () => {
             expect(tags(fox)).toEqual([]);
             expect(tags(outsider)).toEqual(['FGC']);
             expect(tags(rowOf(screen.getByText('fake_kgs9')))).toEqual([]);
-            await showAll();
             expect(tags(rowOf(screen.getByText('MadeUpRival')))).toEqual([]);
         });
 
@@ -1169,7 +1349,7 @@ describe('PlayerProfile', () => {
             expect(within(vegaRows()[0]).getByText('−3')).toBeInTheDocument();
         });
 
-        it('shows five games and offers the rest', async () => {
+        it('shows ten games and offers the rest', async () => {
             const games = Array.from({ length: 25 }, (_, index) => ({
                 ...withAllGames.recentGames[1],
                 goldId: `TEST_PG_MANY_${index}`,
@@ -1177,7 +1357,7 @@ describe('PlayerProfile', () => {
             render({ ...withAllGames, recentGames: games });
             await screen.findAllByText('InventedOutsider');
 
-            expect(screen.getAllByText('InventedOutsider')).toHaveLength(5);
+            expect(screen.getAllByText('InventedOutsider')).toHaveLength(GAMES_SHOWN);
             await userEvent.click(screen.getByRole('button', { name: 'Afficher les 25 parties' }));
             expect(screen.getAllByText('InventedOutsider')).toHaveLength(25);
             expect(screen.getByRole('button', { name: 'Afficher moins' })).toBeInTheDocument();

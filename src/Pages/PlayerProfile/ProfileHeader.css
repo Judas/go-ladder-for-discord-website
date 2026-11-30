@@ -1,0 +1,265 @@
+/*
+ * The identity: avatar, name, tier and rating on top; the progress to the next tier and two chips under them. A
+ * wash of the house colour behind it on a phone, where the house card is a tab away.
+ */
+.ProfileHeader {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        'avatar identity'
+        'progress progress'
+        'chips chips'
+        'scale scale';
+    gap: var(--space-2) var(--space-4);
+    align-items: center;
+    padding: var(--space-5) max(var(--space-4), env(safe-area-inset-right, 0px)) var(--space-4) max(var(--space-4), env(safe-area-inset-left, 0px));
+    background: linear-gradient(180deg, color-mix(in srgb, var(--house-color, var(--accent)) 14%, transparent), transparent 85%);
+}
+
+@media (min-width: 1024px) {
+    .ProfileHeader {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'avatar identity chips'
+            'avatar progress chips'
+            'scale scale scale';
+        column-gap: var(--space-5);
+        padding: var(--space-6) var(--space-6) var(--space-4);
+        background: none;
+    }
+}
+
+.ProfileHeader__Avatar,
+.ProfileHeader > picture,
+.ProfileHeader > .Avatar__Empty {
+    grid-area: avatar;
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.ProfileHeader > picture img {
+    border-radius: 50%;
+}
+
+.ProfileHeader__Identity {
+    grid-area: identity;
+    min-width: 0;
+}
+
+.ProfileHeader__Name {
+    margin: 0;
+    padding-top: 6px;
+    font: 600 2.25rem / .9 var(--accent-font);
+    color: var(--text);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (min-width: 1024px) {
+    .ProfileHeader__Name {
+        font-size: 3rem;
+    }
+}
+
+.ProfileHeader__Tier {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+}
+
+.ProfileHeader__TierName {
+    font: 600 var(--text-l) / 1 var(--accent-font);
+    padding-top: 3px;
+    letter-spacing: .02em;
+    color: var(--accent);
+}
+
+.ProfileHeader__Rating {
+    font: 600 var(--text-l) / 1 var(--accent-font);
+    padding-top: 3px;
+    color: var(--text);
+}
+
+.ProfileHeader__Unranked {
+    font-size: var(--text-s);
+    color: var(--text-muted);
+}
+
+/* ---- progress to the next tier ---- */
+
+.ProfileHeader__Progress {
+    grid-area: progress;
+    max-width: 28rem;
+}
+
+.ProfileHeader__Bar {
+    height: 6px;
+    border-radius: 3px;
+    background: var(--surface-3);
+    overflow: hidden;
+}
+
+.ProfileHeader__Bar > span {
+    display: block;
+    height: 100%;
+    border-radius: 3px;
+    background: var(--accent);
+}
+
+.ProfileHeader__ProgressLegend {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
+
+/* ---- chips ---- */
+
+.ProfileHeader__Chips {
+    grid-area: chips;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin: var(--space-2) 0 0;
+}
+
+@media (min-width: 1024px) {
+    .ProfileHeader__Chips {
+        flex-direction: column;
+        align-items: flex-end;
+        margin: 0;
+    }
+}
+
+.ProfileHeader__Chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: 0 var(--space-3) 0 var(--space-2);
+    font-size: var(--text-s);
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    text-decoration: none;
+    position: relative;
+}
+
+/* The chip is the shortest way to the tab it names; its box is padded out to a full tap height. */
+.ProfileHeader__Chip::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+}
+
+.ProfileHeader__Chip img {
+    flex: none;
+}
+
+.ProfileHeader__ChipDot {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+.ProfileHeader__Chip--valid .ProfileHeader__ChipDot {
+    color: var(--bg);
+    background: var(--success);
+}
+
+.ProfileHeader__Chip--invalid .ProfileHeader__ChipDot {
+    color: var(--text);
+    background: var(--danger);
+}
+
+.ProfileHeader__Chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .ProfileHeader__Chip:hover {
+        border-color: var(--accent);
+    }
+}
+
+/* ---- the tier scale, on demand ---- */
+
+.ProfileHeader__Scale {
+    grid-area: scale;
+}
+
+.ProfileHeader__Scale summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--text-s);
+    color: var(--text-muted);
+    cursor: pointer;
+    list-style: none;
+}
+
+.ProfileHeader__Scale summary::-webkit-details-marker {
+    display: none;
+}
+
+.ProfileHeader__Scale summary::after {
+    content: '▾';
+    margin-left: var(--space-1);
+}
+
+.ProfileHeader__Scale[open] summary::after {
+    transform: rotate(180deg);
+}
+
+.ProfileHeader__Scale summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.PlayerProfile__TierScale {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(4.5rem, 1fr));
+    gap: var(--space-2);
+    margin: 0;
+}
+
+.PlayerProfile__TierStep {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    padding: var(--space-2) var(--space-1);
+    border: 1px solid transparent;
+    border-radius: var(--radius-s);
+    opacity: .55;
+}
+
+/* The visible name comes from `data-name`; the shield's alt is the one assistive technology reads. */
+.PlayerProfile__TierStep::after {
+    content: attr(data-name);
+    order: 1;
+    font: 600 var(--text-m) / 1 var(--accent-font);
+    color: var(--text);
+}
+
+.PlayerProfile__TierStep.current {
+    opacity: 1;
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.PlayerProfile__TierStepRange {
+    order: 2;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
