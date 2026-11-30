@@ -5,7 +5,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
-    <link type="text/css" href="/wgo/wgo.player.css" rel="stylesheet" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="apple-touch-icon" sizes="76x76" href="/apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -29,9 +28,10 @@
     <div id="root"></div>
 
     <!--
-      WGo is vendored under public/ and loaded as plain scripts, not bundled: the player is reached through the
-      window.WGo global by src/Components/WGOPlayer.jsx. Vite serves public/ at the root, so these paths hold in dev
-      and in the build alike.
+      WGo is vendored under public/ and loaded as plain scripts, not bundled: its engine (WGo.Player, the SGF reader,
+      the board canvas) is reached through the window.WGo global by src/hooks/useGoReplay.js, and only there. Its
+      BasicPlayer interface is not used. Vite serves public/ at the root, so these paths hold in dev and in the build
+      alike.
     -->
     <script type="text/javascript" src="/wgo/wgo.min.js"></script>
     <script type="text/javascript" src="/wgo/wgo.player.min.js"></script>

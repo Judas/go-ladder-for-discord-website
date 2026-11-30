@@ -1,92 +1,173 @@
 /*
- * A game: the two players, then the board. On a phone the board takes the width it is given but never more than the
- * height left under the bars, so a phone turned sideways still shows the whole goban.
- *
- * ⚠ The mobile block this replaces opened with `all: initial`, after the width and alignment it set: it wiped those,
- * and the page's font and colour with them — player names rendered in the browser's default serif.
+ * A game, replayed. On a phone, one column: scoreboard, board, controls, the chat at this move, then a switch
+ * between the full chat and the details. From 1024px the board and its controls take the left, the rest a column
+ * on the right.
  */
 .Game {
-    display: grid;
-    gap: var(--space-4);
-    padding-top: var(--space-4);
+    padding-top: var(--space-3);
     padding-bottom: var(--space-6);
 }
 
-.Game__header {
+.Game__Layout {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    align-items: center;
-    gap: var(--space-2);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+        'score'
+        'stage'
+        'now'
+        'panels';
+    width: min(100%, max(280px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 11rem)));
+    margin: 0 auto;
 }
 
-.Game__Vs {
-    font: 600 var(--text-l) / 1 var(--accent-font);
-    color: var(--text-muted);
-}
-
-.Game__Player {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    min-width: 0;
-    min-height: 56px;
-    padding: var(--space-2) var(--space-3);
-    color: var(--text);
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
-    text-decoration: none;
-}
-
-.Game__Player--white {
-    flex-direction: row-reverse;
-    text-align: right;
-}
-
-.Game__Player picture,
-.Game__Player > img,
-.Game__Player > .Avatar__Empty {
-    flex: none;
-    border-radius: 50%;
-}
-
-.Game__Player picture img {
-    border-radius: 50%;
-}
-
-@media (hover: hover) {
-    .Game__Player:hover {
-        border-color: var(--accent);
+@media (min-width: 1024px) {
+    .Game__Layout {
+        width: 100%;
+        grid-template-columns: minmax(0, min(640px, calc(100dvh - var(--header-height) - 9rem))) minmax(18rem, 1fr);
+        grid-template-areas:
+            'stage score'
+            'stage now'
+            'stage panels';
+        grid-template-rows: auto auto 1fr;
+        column-gap: var(--space-5);
+        justify-content: center;
     }
 }
 
-.Game__Player:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+/* A phone held sideways: the board alone has to fit in the height left, and there is width to spare beside it. */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1023.98px) {
+    .Game__Layout {
+        width: 100%;
+        /* The controls sit beside the board here, so the board has the whole height left to itself. */
+        grid-template-columns: minmax(0, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 1.5rem)) minmax(0, 1fr);
+        grid-template-areas:
+            'board score'
+            'board controls'
+            'board now'
+            'board panels';
+        grid-template-rows: auto auto auto 1fr;
+        column-gap: var(--space-4);
+        align-items: start;
+    }
+
+    /* The controls leave the board's narrow column for the wide one beside it. */
+    .Game__Stage {
+        display: contents;
+    }
+
+    .Game__Board {
+        grid-area: board;
+    }
+
+    .Game__Controls,
+    .Game__BoardError {
+        grid-area: controls;
+    }
 }
 
-.Game__PlayerText {
+/* ---- scoreboard ---- */
+
+.Game__Score {
+    grid-area: score;
     display: grid;
-    gap: 2px;
-    min-width: 0;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    overflow: clip;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m) var(--radius-m) 0 0;
 }
 
-.Game__PlayerName {
+@media (min-width: 1024px) {
+    .Game__Score {
+        grid-template-columns: 1fr;
+        border-radius: var(--radius-m);
+        margin-bottom: var(--space-3);
+    }
+}
+
+.Game__Side {
+    position: relative;
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas:
+        'avatar name captures'
+        'avatar tier captures';
+    column-gap: var(--space-2);
+    align-items: center;
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface-1);
+}
+
+/* The side to play is underlined, in the accent. */
+.Game__Side.to-play::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--accent);
+}
+
+.Game__Side > picture,
+.Game__Side > img,
+.Game__Side > .Avatar__Empty {
+    grid-area: avatar;
+    border-radius: 50%;
+}
+
+.Game__Side picture img {
+    border-radius: 50%;
+}
+
+/* On a phone the two names share the width: the avatars give way to them. */
+@media (max-width: 639.98px) {
+    .Game__Side {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'name captures'
+            'tier captures';
+    }
+
+    .Game__Side > picture,
+    .Game__Side > img,
+    .Game__Side > .Avatar__Empty {
+        display: none;
+    }
+}
+
+.Game__SideName {
+    grid-area: name;
     display: flex;
     align-items: center;
     gap: var(--space-1);
     min-width: 0;
     font-weight: 700;
+    color: var(--text);
+    text-decoration: none;
 }
 
-.Game__Player--white .Game__PlayerName {
-    flex-direction: row-reverse;
+.Game__SideName:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
 }
 
-.Game__PlayerName > span:last-child {
+@media (hover: hover) {
+    .Game__SideName:hover .Game__SideNameText {
+        color: var(--accent);
+    }
+}
+
+.Game__SideNameText {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.Game__Won {
+    flex: none;
+    color: var(--success);
 }
 
 .Game__Stone {
@@ -105,85 +186,363 @@
     background: #EEE;
 }
 
-.Game__PlayerTier {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
+.Game__SideTier {
+    grid-area: tier;
     font: 600 var(--text-m) / 1 var(--accent-font);
+    padding-top: 2px;
     letter-spacing: .02em;
     color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.Game__Player--white .Game__PlayerTier {
-    justify-content: flex-end;
+.Game__Captures {
+    grid-area: captures;
+    text-align: right;
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    padding-top: 3px;
 }
 
-/* Below 640px the avatar goes: two names side by side need the room more than two pictures. */
-@media (max-width: 639.98px) {
-    .Game__Player picture,
-    .Game__Player > img,
-    .Game__Player > .Avatar__Empty {
-        display: none;
-    }
+.Game__Captures small {
+    display: block;
+    font: 400 var(--text-xs) var(--default-font);
+    color: var(--text-muted);
+}
+
+/* ---- board ---- */
+
+.Game__Stage {
+    grid-area: stage;
+    align-self: start;
+    min-width: 0;
 }
 
 /*
- * The board. Its width is capped by the height that is left once the top bar, the players and the bottom bar are
- * out, so the goban fits on screen in landscape; 280px is the floor below which it stops being readable at all.
+ * `isolation`: WGo stacks its canvas layers with z-indexes of their own, and without a stacking context here they
+ * rose above the sticky top bar — stones showed through it while scrolling.
  */
-.Game__Goban {
-    width: min(100%, max(280px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 7rem)));
-    margin: 0 auto;
+.Game__Board {
+    position: relative;
+    isolation: isolate;
+    min-width: 0;
+    line-height: 0;
 }
 
-/*
- * A phone held sideways has about 260px between the two bars. The players bar goes — WGo names both players right
- * above the board — and the floor drops, so the whole goban fits without scrolling.
- */
-@media (max-height: 500px) and (orientation: landscape) {
-    .Game__header {
-        display: none;
-    }
+.Game__Board canvas {
+    display: block;
+}
 
-    .Game {
-        padding-top: var(--space-2);
-    }
+.Game__BoardError {
+    margin: var(--space-3) 0;
+}
 
-    .Game__Goban {
-        width: min(100%, max(200px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 5rem)));
-    }
+/* ---- controls ---- */
+
+.Game__Controls {
+    display: grid;
+    grid-template-columns: repeat(2, var(--tap)) minmax(0, 1fr) repeat(2, var(--tap));
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 var(--radius-m) var(--radius-m);
 }
 
 @media (min-width: 1024px) {
-    .Game__Goban {
-        /* Two columns from here (WGo's right-hand info box takes about a third), so the board's share of the height
-           allows a wider container. */
-        width: min(100%, max(640px, calc((100dvh - var(--header-height) - 8rem) * 1.5)));
+    .Game__Controls {
+        margin-top: var(--space-3);
+        border-top: 1px solid var(--border);
+        border-radius: var(--radius-m);
     }
 }
 
-/* ---- WGo's own DOM ---- */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 1023.98px) {
+    .Game__Controls {
+        border-top: 1px solid var(--border);
+        border-radius: var(--radius-m);
+        margin-top: var(--space-2);
+    }
 
-.wgo-menu-item-permalink {
-    display: none;
+    .Game__Score {
+        border-radius: var(--radius-m);
+    }
 }
 
-.wgo-info-value a {
-    display: block;
-    padding: .125em;
-    color: var(--on-accent);
-    background: var(--accent);
-    border: none;
-    border-radius: var(--radius-s);
-    text-align: center;
-    text-decoration: none;
+.Game__Control {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    padding: 0;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-radius: 50%;
     cursor: pointer;
 }
 
-.wgo-xsmall .wgo-player-bottom-wrapper .wgo-box-title {
+.Game__Control svg {
+    width: 20px;
+    height: 20px;
+}
+
+.Game__Control--main {
+    color: var(--on-accent);
+    background: var(--accent);
+}
+
+.Game__Control:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.Game__Control:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .Game__Control:not(:disabled):not(.Game__Control--main):hover {
+        background: var(--surface-3);
+    }
+}
+
+.Game__Scrub {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    padding: 0 var(--space-1);
+}
+
+.Game__Scrub input {
+    width: 100%;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.Game__Position {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.Game__Position b {
+    color: var(--text);
+}
+
+/* ---- what was said at this move ---- */
+
+.Game__Now {
+    grid-area: now;
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    padding: var(--space-3);
+    min-height: 3rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    font-size: var(--text-s);
+}
+
+@media (min-width: 1024px) {
+    .Game__Now {
+        margin: 0 0 var(--space-3);
+    }
+}
+
+.Game__Now p {
+    margin: 0;
+}
+
+.Game__Result {
+    font: 600 var(--text-l) / 1.1 var(--accent-font);
+    color: var(--accent);
+}
+
+.Game__Pass,
+.Game__Quiet {
+    color: var(--text-muted);
+    font-style: italic;
+}
+
+.Game__Author {
+    margin-right: var(--space-1);
+    font-weight: 700;
+    color: var(--accent);
+}
+
+/* ---- chat and details ---- */
+
+.Game__Panels {
+    grid-area: panels;
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    min-width: 0;
+}
+
+@media (min-width: 1024px) {
+    .Game__Panels {
+        margin-top: 0;
+    }
+}
+
+.Game__Switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+}
+
+.Game__Switch button {
+    min-height: 40px;
+    font: 700 var(--text-s) var(--default-font);
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: calc(var(--radius-s) - 2px);
+    cursor: pointer;
+}
+
+.Game__Switch button[aria-pressed='true'] {
+    color: var(--text);
+    background: var(--surface-3);
+}
+
+.Game__Switch button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.Game__Count {
+    margin-left: var(--space-1);
+    font-weight: 400;
+    color: var(--text-muted);
+}
+
+/* One panel at a time below 1024px; both, as cards with their own heading, from there. */
+.Card.Game__Panel {
+    margin: 0;
+    align-items: stretch;
+}
+
+.Game__Panel:not(.is-active) {
     display: none;
 }
 
-.wgo-xsmall .wgo-player-bottom-wrapper .wgo-comments-content {
-    left: 0 !important;
+/* `.Card.` in front: `.Card .CardHeader` sets its own display, and would win the tie. */
+.Card.Game__Panel .CardHeader {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .Game__Switch {
+        display: none;
+    }
+
+    .Game__Panel:not(.is-active) {
+        display: flex;
+    }
+
+    .Card.Game__Panel .CardHeader {
+        display: flex;
+    }
+
+    .Game__Chat {
+        max-height: 18rem;
+        overflow-y: auto;
+    }
+}
+
+.Game__Chat {
+    margin: 0;
+    padding: 0;
+}
+
+.Game__ChatItem {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-2);
+    width: 100%;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-3);
+    font: var(--text-s) / 1.4 var(--default-font);
+    text-align: left;
+    color: var(--text);
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--border);
+    cursor: pointer;
+}
+
+.Game__Chat > li:first-child .Game__ChatItem {
+    border-top: 0;
+}
+
+.Game__ChatItem.current {
+    background: var(--accent-soft);
+}
+
+.Game__ChatItem:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .Game__ChatItem:not(.current):hover {
+        background: var(--surface-2);
+    }
+}
+
+.Game__ChatMove {
+    font: 600 var(--text-m) / 1.3 var(--accent-font);
+    color: var(--text-muted);
+}
+
+.Game__Empty {
+    margin: 0;
+    padding: var(--space-4);
+    font-style: italic;
+    color: var(--text-muted);
+}
+
+.Game__Info {
+    margin: 0;
+}
+
+.Game__Info > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-3);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-s);
+}
+
+.Game__Info > div:first-child {
+    border-top: 0;
+}
+
+.Game__Info dt {
+    color: var(--text-muted);
+}
+
+.Game__Info dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.Game__External {
+    margin: var(--space-2) var(--space-3) var(--space-3);
 }

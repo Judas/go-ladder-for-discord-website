@@ -1,5 +1,6 @@
 // Adds the jest-dom matchers (toBeInTheDocument, toHaveAttribute, …) to Vitest's expect.
 import '@testing-library/jest-dom/vitest';
+import { readFileSync } from 'node:fs';
 
 /**
  * Node 24+ ships its own `localStorage` global, which is **undefined** unless the process was started with
@@ -11,14 +12,33 @@ import '@testing-library/jest-dom/vitest';
  * in-memory Storage — per worker, cleared by whoever needs it clean.
  */
 /**
- * WGo is vendored under public/ and loaded by classic <script> tags in index.html, so `window.WGo` simply does not
- * exist under jsdom. Components/WGOPlayer.jsx reads `window.WGo.BasicPlayer.layouts` while rendering — not in an
- * effect — so any page carrying a goban throws here without this. A stub, not the real library: nothing in these
- * tests asserts on a rendered board.
+ * WGo is vendored under public/ and loaded by classic <script> tags in index.html, so `window.WGo` does not exist under
+ * jsdom unless it is loaded here. It is the **real** library — the same two minified files the site serves — so the
+ * game page's tests run WGo's own SGF parser, kifu reader and move logic. Only the board is replaced: it draws on a
+ * canvas, which jsdom does not have, and nothing here asserts on pixels.
+ *
+ * `wgo.min.js` finds its own directory from the last <script> on the page (WGo.DIR), hence the tag added first.
  */
-class StubBasicPlayer { }
-StubBasicPlayer.layouts = { right_top: {} };
-globalThis.WGo = { BasicPlayer: StubBasicPlayer };
+const wgoScript = document.createElement('script');
+wgoScript.src = '/wgo/wgo.min.js';
+document.head.appendChild(wgoScript);
+for (const file of ['wgo.min.js', 'wgo.player.min.js']) {
+    (0, eval)(readFileSync(`public/wgo/${file}`, 'utf8'));
+}
+
+class CanvasFreeBoard {
+    constructor(element, config = {}) { this.element = element; this.config = config; this.width = 0; }
+    setSize() {}
+    setWidth(width) { this.width = width; }
+    removeAllObjects() {}
+    update() {}
+    addObject() {}
+    removeObject() {}
+    addEventListener() {}
+}
+CanvasFreeBoard.drawHandlers = globalThis.WGo.Board.drawHandlers;
+CanvasFreeBoard.themes = globalThis.WGo.Board.themes;
+globalThis.WGo.Board = CanvasFreeBoard;
 
 const store = new Map();
 Object.defineProperty(globalThis, 'localStorage', {

@@ -20,8 +20,8 @@ Every finding below was addressed on `ui-rework` and re-checked in the same emul
 
 Still open:
 
-- **Game page in landscape** (812×375): the board fits at its 200px floor, but WGo's two player rows above it push its
-  bottom edge a few pixels under the bottom bar. Fitting it fully would mean hiding the bottom bar in landscape.
+- ~~**Game page in landscape**~~ — fixed by the game page rework (WGo's engine only, the site's own controls): held
+  sideways, the board takes the height and the scoreboard, controls and chat go beside it.
 - **S6 (stuck hover) and the touch targets** are fixed in code (`@media (hover: hover)`, `--tap`) but can only be
   confirmed on a real device: headless Chrome has no finger.
 - **Not checked as an admin or a signed-in player in a browser**: the admin dialogs, the house choice and the quiz
