@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { readRecord } from '../goRecord.js';
-import { BOARD_STYLES, DEFAULT_BOARD_STYLE, siteColours } from '../goBoardStyles.js';
+import { BOARD_STYLES, DEFAULT_BOARD_STYLE } from '../goBoardStyles.js';
 
 /**
  * Replays an SGF on a goban, and hands the page what it needs to draw everything around it.
@@ -18,16 +18,10 @@ import { BOARD_STYLES, DEFAULT_BOARD_STYLE, siteColours } from '../goBoardStyles
  *   scroll whenever the pointer crosses the board.
  * - `enableKeys: false` — it would take `document.onkeydown` for itself, arrow keys included, on every page until
  *   reload. The game page binds its own keys.
- * - `markLastMove: false`, when the style brings its own marker for the stone just played (see goBoardStyles.js):
- *   WGo's is a circle it hardcodes, so it is turned off and the style's is drawn here on every update instead.
- *
- * Changing the style rebuilds the board — WGo takes its look at construction — and the rebuilt board opens on the
- * move the previous one was showing.
  */
 export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
     const boardRef = useRef(null);
     const playerRef = useRef(null);
-    const moveRef = useRef(0);
     const [state, setState] = useState(null);
 
     useEffect(() => {
@@ -36,21 +30,7 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
         if (!WGo || !container || !sgf) { return undefined; }
 
         const style = BOARD_STYLES[styleKey] ?? BOARD_STYLES[DEFAULT_BOARD_STYLE];
-        const colours = siteColours();
-        const marker = style.lastMove ? style.lastMove(colours) : null;
-        let placed = null;
         let record = null;
-
-        // The style's own marker on the stone just played: the previous one removed, the new one added.
-        const mark = player => {
-            if (!marker) { return; }
-            if (placed) { player.board.removeObject(placed); placed = null; }
-            const move = player.kifuReader.node.move;
-            if (move && !move.pass) {
-                placed = { x: move.x, y: move.y, type: marker };
-                player.board.addObject(placed);
-            }
-        };
 
         const snapshot = player => {
             const reader = player.kifuReader;
@@ -64,9 +44,6 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
             };
         };
 
-        // Read before building: WGo fires `update` from its constructor, which would reset it to 0 first.
-        const resumeAt = moveRef.current;
-
         let player;
         try {
             player = new WGo.Player({
@@ -74,18 +51,10 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
                 enableWheel: false,
                 lockScroll: false,
                 enableKeys: false,
-                markLastMove: !marker,
-                board: style.board(WGo, colours),
+                board: style.board(WGo),
                 kifuLoaded: event => { record = readRecord(event.kifu); },
-                update: event => {
-                    mark(event.target);
-                    moveRef.current = event.target.kifuReader.path.m;
-                    setState(snapshot(event.target));
-                },
+                update: event => setState(snapshot(event.target)),
             });
-            // A rebuilt board (another style) picks up where the last one was. Not in the constructor's config:
-            // WGo's `move` there goes through a path, and a plain goTo after loading is what the controls use too.
-            if (resumeAt > 0) { player.goTo(resumeAt); }
         } catch {
             // A record WGo cannot read throws out of the constructor. Reported from a microtask, like useApi's
             // results, so no state is set in the effect body itself.
@@ -111,9 +80,6 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
             container.innerHTML = '';
         };
     }, [sgf, styleKey]);
-
-    // A new record starts at its beginning, whatever move the previous one was on.
-    useEffect(() => () => { moveRef.current = 0; }, [sgf]);
 
     const controls = useMemo(() => ({
         first: () => playerRef.current?.first(),
