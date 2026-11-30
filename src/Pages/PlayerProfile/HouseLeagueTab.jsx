@@ -572,7 +572,11 @@ function LeagueMatches({matches}) {
 
 /** The label of a match as this player lived it. Never a defeat unless the server says `won: false`. */
 function matchOutcome(match) {
-    if (match.award != null) { return { label: awardLabel(match.award), modifier: 'ruled' }; }
+    // A ruling is named for what it was, and coloured by what it did: `won` follows the ruling on the server.
+    if (match.award != null) {
+        const modifier = match.won === true ? 'won' : match.won === false ? 'lost' : 'ruled';
+        return { label: awardLabel(match.award), modifier };
+    }
     if (match.won === true) { return { label: 'Victoire', modifier: 'won' }; }
     if (match.won === false) { return { label: 'Défaite', modifier: 'lost' }; }
     if (match.result === 'unplayed') { return { label: 'Non jouée', modifier: 'none' }; }

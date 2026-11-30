@@ -1233,7 +1233,8 @@ describe('PlayerProfile', () => {
             expect(within(list()).getByText('À jouer')).toBeInTheDocument();
             expect(within(list()).getByText('Non jouée')).toBeInTheDocument();
             expect(within(list()).getByText('Sans vainqueur')).toBeInTheDocument();
-            expect(within(list()).getByText('Vainqueur')).toBeInTheDocument();
+            // Named for the ruling, coloured by its effect: the server sets `won` from it.
+            expect(within(list()).getByText('Vainqueur')).toHaveClass('PlayerProfile__MatchOutcome--won');
         });
 
         it('prints the lost count beside the others', async () => {
