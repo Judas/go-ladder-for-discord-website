@@ -30,6 +30,7 @@
 .MatchRuling__Dialog {
     width: min(100%, 40rem);
     max-height: calc(100vh - 2rem);
+    max-height: calc(100dvh - 2rem);
     overflow-y: auto;
     padding: 1.5rem;
     color: var(--white-87);

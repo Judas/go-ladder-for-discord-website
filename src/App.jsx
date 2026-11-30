@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router-dom';
 
+import BottomNav from './Components/BottomNav.jsx';
 import Header from './Components/Header.jsx';
 
 import About from './Pages/About.jsx';
@@ -13,6 +14,7 @@ import House from './Pages/House.jsx';
 import Houses from './Pages/Houses.jsx';
 import League from './Pages/League.jsx';
 import Lore from './Pages/Lore.jsx';
+import NotFound from './Pages/NotFound.jsx';
 import LeagueSession from './Pages/LeagueSession.jsx';
 import PlayerList from './Pages/PlayerList.jsx';
 import PlayerProfile from './Pages/PlayerProfile.jsx';
@@ -46,8 +48,11 @@ export default function App() {
                     <Route path="/health" element={<Health/>}/>
 
                     <Route path="/about" element={<About/>}/>
+
+                    <Route path="*" element={<NotFound/>}/>
                 </Routes>
             </main>
+            <BottomNav />
         </div>
     );
 }

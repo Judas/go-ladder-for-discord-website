@@ -1,3 +1,3 @@
-export default function RowElement({children, className}) {
-    return <div role={'row'} className={`Row ${className}`}>{children}</div>;
+export default function RowElement({children, className, ...rest}) {
+    return <div role={'row'} className={className ? `Row ${className}` : 'Row'} {...rest}>{children}</div>;
 }

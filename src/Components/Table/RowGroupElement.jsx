@@ -1,3 +1,3 @@
-export default function RowGroupElement({children, className}) {
-    return <div role={'rowgroup'} className={className}>{children}</div>;
+export default function RowGroupElement({children, className, ...rest}) {
+    return <div role={'rowgroup'} className={className} {...rest}>{children}</div>;
 }

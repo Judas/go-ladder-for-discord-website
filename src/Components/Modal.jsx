@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 /**
@@ -13,8 +13,21 @@ import { createPortal } from 'react-dom';
  *
  * Styling lives in Common.css with `.Tooltip`, which this keeps as the panel's class — House.css hangs overrides off
  * it, and the pages' tests find the panel through the close button's parent.
+ *
+ * Focus moves to the panel on open, so a keyboard or screen-reader user lands inside the dialog rather than behind
+ * it, and goes back to whatever opened it on close.
  */
 export default function Modal({label, onClose, children}) {
+    const panel = useRef(null);
+
+    useEffect(() => {
+        const opener = document.activeElement;
+        panel.current?.focus();
+        return () => {
+            if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
+        };
+    }, []);
+
     useEffect(() => {
         const closeOnEscape = (event) => {
             if (event.key === 'Escape') onClose();
@@ -26,7 +39,7 @@ export default function Modal({label, onClose, children}) {
     return createPortal(
         // The backdrop closes; the panel swallows the click so that selecting text inside it does not.
         <div className={'ModalOverlay'} onClick={onClose}>
-            <div className={'Tooltip'} role={'dialog'} aria-modal={'true'} aria-label={label}
+            <div className={'Tooltip'} role={'dialog'} aria-modal={'true'} aria-label={label} ref={panel} tabIndex={-1}
                  onClick={(event) => event.stopPropagation()}>
                 <button className={'CallToAction'} onClick={onClose}>
                     <span className={'ReaderOnly'}>Fermer</span>

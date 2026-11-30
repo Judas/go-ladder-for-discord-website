@@ -119,7 +119,7 @@
 
 .PlayerList__THeadContainer {
     position: sticky;
-    top: 96px;
+    top: var(--header-height);
     z-index: 10;
     background: var(--cod-gray);
 }

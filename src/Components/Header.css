@@ -1,244 +1,199 @@
+/*
+ * The top bar. 56px on phones, 64px from 1024px (`--header-height`, Common.css), sticky, on a translucent ground so
+ * the page reads as passing under it.
+ *
+ * Below 1024px only the logo and the account are shown; the destinations live in the bottom bar (BottomNav.css).
+ */
 .Header {
     position: sticky;
     top: 0;
-    left: 0;
-    z-index: 100;
-    width: 100%;
-    height: 96px;
-    padding: 2rem;
-    background: var(--mine-shaft);
+    z-index: var(--z-nav);
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: var(--space-4);
+    height: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    padding: env(safe-area-inset-top, 0px) max(var(--space-4), env(safe-area-inset-right, 0px)) 0 max(var(--space-4), env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
 }
 
-.Header img {
-    margin-left: 1rem;
-    margin-right: 1rem;
-    border-radius: 50%;
-    object-position: center;
-    object-fit: cover;
-}
-
-.Header .NavLink,
-.Header .DiscordAuth {
-    margin-left: 1rem;
-    margin-right: 1rem;
+.Header__Home {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    color: var(--text);
     text-decoration: none;
-    padding: 0.5rem;
-    border: 1px solid var(--mine-shaft);
 }
 
-.Header .DiscordAuth {
+.Header__Home img {
+    border-radius: 50%;
+}
+
+.Header__Brand {
+    font: 700 var(--text-xl) / 1 var(--accent-font);
+    letter-spacing: .06em;
+    padding-top: 4px;
+    color: var(--accent);
+}
+
+/* ---- destinations, desktop only ---- */
+
+.Header__Nav {
+    display: none;
+}
+
+@media (min-width: 1024px) {
+    .Header {
+        gap: var(--space-6);
+        padding-left: max(var(--space-6), env(safe-area-inset-left, 0px));
+        padding-right: max(var(--space-6), env(safe-area-inset-right, 0px));
+    }
+
+    .Header__Nav {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+        flex: 1;
+    }
+}
+
+.Header__Links {
+    display: flex;
+    gap: var(--space-1);
+    margin: 0;
+}
+
+.Header__Link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    font: 700 var(--text-s) var(--default-font);
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.Header__Link.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+
+@media (hover: hover) {
+    .Header__Link:not(.active):hover {
+        color: var(--text);
+        background: var(--surface-2);
+    }
+}
+
+.Header__Link:focus-visible,
+.Header__Home:focus-visible,
+.Header__Me:focus-visible,
+.DiscordAuth:focus-visible,
+.NavGroup__Link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ---- account ---- */
+
+.Header__Account {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+}
+
+.Header__Me {
+    display: grid;
+    place-items: center;
+    width: var(--tap);
+    height: var(--tap);
+    border-radius: 50%;
+}
+
+.Header__Me picture,
+.Header__Me img {
+    border-radius: 50%;
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+.DiscordAuth {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-4);
+    font: 700 var(--text-s) var(--default-font);
+    color: #FFFFFF;
     background: #5865F2;
+    border-radius: var(--radius-s);
+    text-decoration: none;
 }
 
-.Header .NavLink:hover {
-    background: var(--sun-20);
-    border: 1px solid var(--sun);
+.DiscordAuth svg {
+    width: 20px;
+    height: 20px;
 }
 
-.NavLink.active {
-    background: var(--sun);
-}
+/* ---- admin menu ---- */
 
-@media only screen and (max-width: 980px) {
-    .Header .NavLink {
-        margin: auto;
-    }    
-}
-
-/*
- * A section is a <button>, styled like the links beside it. It has no page: it opens its menu, laid under it.
- */
 .NavGroup {
     position: relative;
 }
 
-/* A <button> gets neither the corners Common.css gives every link nor its transparent background: both set here. */
-.Header .NavGroup__Toggle {
-    background: transparent;
-    font: inherit;
-    border-radius: .25em;
-    cursor: pointer;
+.NavGroup__Chevron {
+    width: 10px;
+    height: 10px;
 }
 
-/* Outranks the reset above, which would otherwise turn the active section grey instead of gold. */
-.Header .NavGroup__Toggle.active {
-    background: var(--sun);
-}
-
-.Header .NavGroup__Toggle:hover,
-.Header .NavGroup__Toggle.open {
-    background: var(--sun-20);
-    border: 1px solid var(--sun);
-}
-
-.NavGroup__Toggle.active.open .NavButton svg,
-.NavGroup__Toggle.active.open .NavButton .NavButtonText {
-    color: var(--sun);
+.NavGroup__Toggle[aria-expanded='true'] .NavGroup__Chevron {
+    transform: rotate(180deg);
 }
 
 .NavGroup__Menu {
     position: absolute;
-    top: calc(100% + .5rem);
-    left: 1rem;
-    min-width: 14rem;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    z-index: var(--z-sheet);
+    min-width: 12rem;
     margin: 0;
-    padding: .25rem;
-    background: var(--mine-shaft);
-    /*
-     * Lighter than the toggles' 1px of plain --sun. Going below 1px would be the obvious way, but it vanishes or
-     * rounds back up to 1px depending on the screen's pixel density; a half-transparent gold reads as finer everywhere.
-     */
-    border: 1px solid rgb(252 163 17 / .5);
-    border-radius: .25em;
-    z-index: 101;
-}
-
-.NavGroup__Menu[hidden] {
-    display: none;
+    padding: var(--space-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, .45);
 }
 
 .NavGroup__Link {
     display: flex;
     align-items: center;
-    gap: .75rem;
-    padding: .75rem 1rem;
-    color: var(--sun);
+    gap: var(--space-3);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    color: var(--text);
+    border-radius: var(--radius-s);
     text-decoration: none;
-    font-size: 1.1rem;
 }
 
 .NavGroup__Link svg {
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    color: var(--accent);
 }
 
-.NavGroup__Link:hover {
-    background: var(--sun-20);
+.NavGroup__Link[aria-current='page'] {
+    color: var(--accent);
 }
 
-.NavGroup__Link.active {
-    background: var(--sun);
-    color: var(--mine-shaft);
-}
-
-/*
- * On a phone the toggles are icons alone and sit anywhere in the row, so a menu hung under one can run off either
- * edge. It spans the screen under the header instead — the header is sticky at the top and 96px tall at every width.
- */
-@media only screen and (max-width: 980px) {
-    .NavGroup {
-        margin: auto;
-    }
-
-    .NavGroup__Menu {
-        position: fixed;
-        top: 96px;
-        left: 0;
-        right: 0;
-        min-width: 0;
-    }
-}
-
-.NavButton {
-    margin-left: 0.5rem;
-    margin-right: 0.5rem;
-    display: flex;
-    align-content: center;
-    justify-content: center;
-    align-items: center;
-}
-
-.NavButton svg {
-    width: 24px;
-    height: 24px;
-    color: var(--sun);
-}
-
-.NavButtonText {
-    font-size: 1.25rem;
-    margin-left: 0.5rem;
-    color: var(--sun);
-}
-
-.DiscordAuth .NavButton svg,
-.DiscordAuth .NavButton .NavButtonText {
-    color: white;
-}
-
-.NavLink.active .NavButton svg,
-.NavLink.active .NavButton .NavButtonText {
-    color: var(--mine-shaft);
-}
-
-.NavLink.active:hover .NavButton svg,
-.NavLink.active:hover .NavButton .NavButtonText {
-    color: var(--sun);
-}
-
-@media only screen and (max-width: 980px) {
-    .NavButtonText {
-        display: none;
-    }
-}
-
-/*
- * Four entries fitted a phone on icons alone; "Maisons" — and "Ligue" after it — do not. The header is a single
- * sticky row of fixed height, so it cannot wrap: everything tightens instead.
- */
-@media only screen and (max-width: 560px) {
-    .Header {
-        padding: .5rem;
-    }
-
-    .Header img {
-        width: 36px;
-        height: 36px;
-        margin-left: .25rem;
-        margin-right: .25rem;
-    }
-
-    .Header .NavLink,
-    .Header .DiscordAuth {
-        margin-left: .125rem;
-        margin-right: .125rem;
-        padding: .25rem;
-    }
-
-    .NavButton {
-        margin-left: .25rem;
-        margin-right: .25rem;
-    }
-
-    .NavButton svg {
-        width: 20px;
-        height: 20px;
-    }
-
-    .Header .DiscordAuth picture,
-    .Header .DiscordAuth img {
-        width: 36px;
-        height: 36px;
-    }
-}
-
-/* The logo leads home. The link hugs the round image, so its focus ring is round too. */
-.Header__Home {
-    display: flex;
-    margin: 0 1rem;
-    border-radius: 50%;
-}
-
-.Header .Header__Home img {
-    display: block;
-    margin: 0;
-}
-
-@media only screen and (max-width: 560px) {
-    .Header__Home {
-        margin: 0 .25rem;
+@media (hover: hover) {
+    .NavGroup__Link:hover {
+        background: var(--surface-3);
     }
 }

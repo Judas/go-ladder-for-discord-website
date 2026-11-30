@@ -1,0 +1,92 @@
+/*
+ * The bottom bar, below 1024px. Its height is reserved on `.App` through `--bottom-nav-height` (Common.css), safe
+ * area included, so no page ends hidden behind it.
+ */
+.BottomNav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: var(--z-nav);
+}
+
+@media (min-width: 1024px) {
+    .BottomNav {
+        display: none;
+    }
+}
+
+.BottomNav__Bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 0;
+    padding: var(--space-1) max(var(--space-1), env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(var(--space-1), env(safe-area-inset-left, 0px));
+    background: var(--surface-1);
+    border-top: 1px solid var(--border);
+}
+
+.BottomNav__Item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    width: 100%;
+    min-height: 52px;
+    padding: 0;
+    font: 400 var(--text-xs) / 1.2 var(--default-font);
+    color: var(--text-muted);
+    background: none;
+    border: 0;
+    border-radius: var(--radius-s);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.BottomNav__Item svg {
+    width: 22px;
+    height: 22px;
+}
+
+.BottomNav__Item.active {
+    color: var(--accent);
+    font-weight: 700;
+}
+
+.BottomNav__Item:focus-visible,
+.BottomNav__SheetLink:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+/* The "Plus" sheet: rises from the bar, full width, above the page. */
+.BottomNav__Sheet {
+    margin: 0 var(--space-2) var(--space-2);
+    padding: var(--space-2);
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .5);
+}
+
+.BottomNav__SheetLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 48px;
+    padding: 0 var(--space-4);
+    color: var(--text);
+    border-radius: var(--radius-m);
+    text-decoration: none;
+}
+
+.BottomNav__SheetLink svg {
+    width: 20px;
+    height: 20px;
+    color: var(--accent);
+}
+
+.BottomNav__SheetLink.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+}

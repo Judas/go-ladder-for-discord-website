@@ -1,3 +1,3 @@
-export default function TableElement({children, className}) {
-    return <div role={'table'} className={`Table ${className}`}>{children}</div>;
+export default function TableElement({children, className, ...rest}) {
+    return <div role={'table'} className={className ? `Table ${className}` : 'Table'} {...rest}>{children}</div>;
 }

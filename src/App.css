@@ -1,17 +1,19 @@
+/*
+ * The shell: the top bar, then the page. `dvh`, not `vh` — on iOS `100vh` is the height with the browser's toolbars
+ * hidden, so a full-height layout ran under them.
+ *
+ * The bottom padding reserves the fixed bottom bar's height (zero from 1024px, where the bar does not exist), so the
+ * end of a page is never hidden behind it.
+ */
 .App {
     display: grid;
-    min-height:100vh;
+    min-height: 100vh;
+    min-height: 100dvh;
     grid-template-rows: auto 1fr;
+    padding-bottom: var(--bottom-nav-height);
 }
 
 /* Grid items default to their content's minimum width. A long unbroken log line must not widen the whole page. */
 .App > main {
     min-width: 0;
-}
-
-
-@media only screen and (max-width: 980px) {
-    .App {
-        justify-content: center;
-    }
 }
