@@ -1,10 +1,8 @@
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Navigate, useParams } from 'react-router-dom';
 
-import Crest from '../../Components/Crest.jsx';
 import Loader from '../../Components/Loader.jsx';
 import Tabs from '../../Components/Tabs.jsx';
 import useApi from '../../hooks/useApi.js';
-import { FGC_RULES } from '../../fgc.js';
 import AccountTab from './AccountTab.jsx';
 import GamesTab from './GamesTab.jsx';
 import HouseLeagueTab from './HouseLeagueTab.jsx';
@@ -61,7 +59,6 @@ export default function PlayerProfile() {
                 {tab === undefined && (
                     <div className={'PlayerProfile__Overview'}>
                         <GamesTab player={player} />
-                        <ProfileSummary player={player} base={base} />
                     </div>
                 )}
                 {tab === 'maison' && (
@@ -75,44 +72,4 @@ export default function PlayerProfile() {
     } else {
         return <div style={{display: 'grid', height: '100%',}}><p className={'Error'}>Echec lors de la récupération du profil.</p></div>;
     }
-}
-
-/**
- * Beside the games, from 1024px only: the house and the FGC standing at a glance, each leading to its tab. Hidden
- * on a phone, where the header's two chips already say the same thing.
- *
- * Crests here carry no alt: the name is written beside them, and the games list is where a crest names someone.
- */
-function ProfileSummary({player, base}) {
-    const house = player.house;
-
-    return (
-        <aside className={'PlayerProfile__Summary'} aria-label={'Résumé'}>
-            <Link to={`${base}/maison`} className={'Card PlayerProfile__SummaryCard'}
-                  style={house ? {'--house-color': house.color} : undefined}>
-                <span className={'PlayerProfile__SummaryTitle'}>Maison</span>
-                {house
-                    ? <span className={'PlayerProfile__SummaryHouse'}>
-                        <Crest slug={house.slug} size={48} />
-                        <span>
-                            <span className={'PlayerProfile__SummaryHouseName'}>{house.name}</span>
-                            <span className={'PlayerProfile__SummaryFigures Numeric'}>
-                                {house.rank}<sup>e</sup> · {house.points.total} pts
-                            </span>
-                        </span>
-                    </span>
-                    : <span className={'PlayerProfile__SummaryEmpty'}>Aucune maison</span>}
-            </Link>
-
-            <Link to={`${base}/compte`} className={'Card PlayerProfile__SummaryCard'}>
-                <span className={'PlayerProfile__SummaryTitle'}>Validation FGC</span>
-                {FGC_RULES.map(rule => (
-                    <span key={rule.key} className={'PlayerProfile__SummaryRule'}>
-                        <span>Parties{rule.gold ? ' GOLD' : ''}</span>
-                        <span className={'Numeric'}>{player[rule.key]} / {rule.threshold}</span>
-                    </span>
-                ))}
-            </Link>
-        </aside>
-    );
 }
