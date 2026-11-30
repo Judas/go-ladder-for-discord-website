@@ -93,7 +93,7 @@ export default function House() {
             <SeasonBanner period={data.period} season={data.season} />
 
             <header className={'House__Identity'}>
-                <Crest slug={house.slug} name={house.name} size={256} className={'House__Crest'} />
+                <Crest slug={house.slug} name={house.name} size={200} className={'House__Crest'} />
                 <p className={'House__Tagline'}>{house.tagline}</p>
                 <dl className={'House__Figures'}>
                     <div>
@@ -113,10 +113,10 @@ export default function House() {
                 <h3 className={'House__RankingTitle'}>Classement</h3>
                 <button
                     type="button"
-                    className={'House__ScoringButton'}
+                    className={'IconButton House__ScoringButton'}
                     onClick={() => setScoringVisible(true)}
                     aria-label={'Comment les points sont comptés'}>
-                    <FaCircleInfo />
+                    <FaCircleInfo aria-hidden={'true'} />
                 </button>
             </div>
 
@@ -132,6 +132,10 @@ export default function House() {
 }
 
 function Ranking({members, memberCount}) {
+    // Below 1024px the ranking opens compact — rank, name, total — and the seven columns are one tap away. From
+    // 1024px they are always shown and this button is hidden.
+    const [detailed, setDetailed] = useState(false);
+
     if (members.length === 0) {
         return <p className={'House__NoMember'}>Aucun membre pour l'instant.</p>;
     }
@@ -143,7 +147,11 @@ function Ranking({members, memberCount}) {
               * fixed, and their headers are an emoji with the real label kept for screen readers. Written out, the
               * seven names would need more width than the figures they label.
               */}
-            <div className={'House__RankingScroll'}>
+            <button type={'button'} className={'Button Button--secondary House__DetailToggle'}
+                    aria-pressed={detailed} onClick={() => setDetailed(!detailed)}>
+                {detailed ? 'Masquer le détail' : 'Détail des points'}
+            </button>
+            <div className={`House__RankingScroll${detailed ? ' House__RankingScroll--detailed' : ''}`}>
                 <TableElement className={'House__Ranking'}>
                     <RowGroupElement className={'House__RankingHead'}>
                         <RowElement>

@@ -1,8 +1,8 @@
 .LiveGames__Summary {
-    margin: 0 auto 2rem;
+    margin: 0 auto var(--space-4);
     text-align: center;
-    color: var(--white-87);
-    font-size: .875rem;
+    color: var(--text-muted);
+    font-size: var(--text-s);
     font-style: italic;
 }
 
@@ -11,14 +11,23 @@
     margin: 0 auto;
 }
 
-/* Same grid as the recent games below it, so the two halves of the page read as one. */
-.LiveGames__List {
+/*
+ * Same column as the recent games below it, so the two halves of the page read as one. Two classes, so the padding
+ * outweighs `.NoBulletList`, which resets it.
+ */
+.LiveGames .LiveGames__List {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
-    gap: 2rem;
-    width: min(80rem, 100%);
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: var(--space-4);
+    width: min(64rem, 100%);
     margin: 0 auto;
-    padding: 0 1rem;
+    padding: 0 max(var(--space-4), env(safe-area-inset-right, 0px)) 0 max(var(--space-4), env(safe-area-inset-left, 0px));
+}
+
+@media (min-width: 640px) {
+    .LiveGames .LiveGames__List {
+        padding: 0 var(--space-6);
+    }
 }
 
 .LiveGameCard {
@@ -26,17 +35,21 @@
     display: flex;
     flex-direction: column;
     height: 100%;
-    background: var(--tundora);
-    border-radius: .5rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     overflow: hidden;
-    box-shadow: 0 0 0 2px var(--sun);
-    transition: transform .15s, box-shadow .15s;
+    transition: border-color .15s;
 }
 
-.LiveGameCard:hover,
 .LiveGameCard:focus-within {
-    transform: translateY(-2px);
-    box-shadow: 0 0 0 3px var(--sun);
+    border-color: var(--accent);
+}
+
+@media (hover: hover) {
+    .LiveGameCard:hover {
+        border-color: var(--accent);
+    }
 }
 
 /* The whole card is the link, as on the recent games: the anchor is stretched over it. */

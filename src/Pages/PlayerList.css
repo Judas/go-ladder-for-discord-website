@@ -1,256 +1,250 @@
 /*
- * The search field and the FGC filter sit on one row. They wrap back to two lines when there is not enough width for
- * both — 16rem of input plus the label does not fit a phone — rather than shrinking the input to nothing.
+ * The roster. A sticky search bar, then one row per rated player: two lines on a phone, one line with column headers
+ * from 640px. It used to be one line at every width, with the division name wrapping over two lines and every row
+ * about 110px tall — 18 000px of scrolling on a phone.
  */
+.PlayerList {
+    padding-bottom: var(--space-6);
+}
+
 .PlayerList__Filters {
+    position: sticky;
+    top: calc(var(--header-height) + env(safe-area-inset-top, 0px));
+    z-index: var(--z-sticky);
     display: flex;
-    flex-wrap: wrap;
-    gap: 1rem;
+    gap: var(--space-2);
     align-items: center;
-    justify-content: center;
-    margin: 2rem auto;
+    margin: 0 calc(-1 * var(--space-2));
+    padding: var(--space-3) var(--space-2);
+    background: var(--bg);
 }
 
 .SearchWidget {
     position: relative;
     display: grid;
-    width: 16rem;
-    background: white;
-    border-radius: .25rem;
+    flex: 1;
+    min-width: 0;
 }
 
 .SearchWidget::before {
+    content: '';
     position: absolute;
     top: 50%;
-    left: 1.5rem;
-    transform: translate(-50%, -50%);
-    display: block;
-    width: 1.5rem;
-    height: 1.5rem;
+    left: var(--space-3);
+    width: 18px;
+    height: 18px;
+    transform: translateY(-50%);
     background: url('../style/image/search.svg') no-repeat center / contain;
-    content: '';
+    filter: invert(.7);
     pointer-events: none;
 }
 
 .SearchWidget__input {
     appearance: none;
-    padding: 1rem 1rem 1rem 3rem;
-    font-weight: 600;
-    font-size: 1rem;
-    background: none;
-    border: none;
-    width: 16rem;
-    transition: all .2s;
-    border-radius: inherit;
+    width: 100%;
+    min-height: var(--tap);
+    padding: 0 var(--space-3) 0 2.5rem;
+    font: var(--text-m) var(--default-font);
+    color: var(--text);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+}
+
+.SearchWidget__input::placeholder {
+    color: var(--text-muted);
 }
 
 .SearchWidget__input:focus-visible {
-    outline-offset: .25em;
-    outline: solid var(--outlineColor, var(--sun)) 2px;
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
 
-/* No width of its own any more: beside the search field it takes what its label needs. */
+/* A toggle chip: the checkbox stays for semantics and keyboard, the label is the target. */
 .ValidWidget {
-    position: relative;
-    color: white;
-    border-radius: .25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--tap);
+    padding: 0 var(--space-3);
+    font: 700 var(--text-s) var(--default-font);
+    color: var(--text-muted);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    white-space: nowrap;
+    cursor: pointer;
 }
 
-.ValidWidget label {
-    display: flex;
-    gap: .5rem;
-    align-items: center;
-    cursor: pointer;
-    white-space: nowrap;
+.ValidWidget.checked {
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: var(--accent);
 }
 
 .ValidWidget input {
-    accent-color: var(--sun);
+    margin: 0;
+    accent-color: var(--accent);
 }
 
-.PlayerList {
-    display: grid;
-    max-width: 40rem;
-    margin: 0 auto;
+.ValidWidget:has(input:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
 }
 
-@media only screen and (max-width: 980px) {
-    .PlayerList {
-        width: min(96%, 60rem);
-        padding: 5px;
-        justify-items: center;
-        align-items: center;
-        justify-content: center;
-    }
+/* ---- the table ---- */
+
+/*
+ * `clip`, not `hidden`: both round the corners, but `hidden` makes the table a scroll container, and the sticky header
+ * row inside it then measures its offset from the table's top instead of the viewport's — it hung mid-list.
+ */
+.PlayerList__Table {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    overflow: clip;
 }
 
-.PlayerList h2 {
-    color: var(--white-87);
-    font-size: 2rem;
-    text-align: center;
-}
-
-.PlayerList div[role="table"] > *:last-child {
-    border-radius: 0 0 .5rem .5rem;
-    overflow: hidden;
-}
-
-.PlayerList__TBody .Row,
-.PlayerList__THead .Row {
-    position: relative;
-    display: grid;
-    grid-template:
-        'avatar discord house tier stability' min-content
-        / 5rem 1fr 2.5rem 7rem 4rem 0px;
-    gap: 1rem;
-    padding: 0.75rem;
-}
-
-@media only screen and (max-width: 980px) {
-    .PlayerList__TBody .Row,
-    .PlayerList__THead .Row {
-        grid-template:
-            'avatar discord house tier stability' min-content
-            / 3rem 1fr 2rem 5rem 2rem 0px;
-        gap: .5rem;
-        padding: 0.5rem;
-    }
-}
-
-.PlayerList__THeadContainer {
-    position: sticky;
-    top: var(--header-height);
-    z-index: 10;
-    background: var(--cod-gray);
-}
-
+/* Headers read by screen readers on a phone, shown from 640px where each figure has its own column. */
 .PlayerList__THead {
-    position: relative;
-    z-index: 11;
-    color: black;
-    font-size: 1.2rem;
-    font-weight: bold;
-    background: var(--sun);
-    border-radius: .5rem .5rem 0 0;
-}
-
-@media only screen and (max-width: 980px) {
-    .PlayerList__THead {
-        font-size: 1.25rem;
-    }
-}
-
-.PlayerList__TBody .Row {
-    background: var(--mine-shaft);
-    cursor: pointer;
-}
-
-.PlayerList__TBody .Row:nth-of-type(even) {
-    background: var(--tundora);
-}
-
-@media only screen and (max-width: 980px) {
-    .PlayerList__TBody .Row,
-    .PlayerList__THead .Row {
-        gap: .5rem;
-    }
-}
-
-.PlayerList__TBody .Row a::before {
     position: absolute;
-    top: 0;
-    left: 0;
-    display: block;
-    width: 100%;
-    height: 100%;
-    content: '';
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
 }
 
-.PlayerList__TBody .Row:hover {
-    background: var(--sun-20);
-}
-
-.PlayerList__THead {
-    color: black;
-    text-align: center;
-}
-
-div[role="gridcell"] {
+.PlayerList__Row {
+    position: relative;
     display: grid;
-    align-content: center;
-    justify-items: center;
+    grid-template-columns: 40px minmax(0, 1fr) auto auto auto;
+    grid-template-areas:
+        'avatar name house rating fgc'
+        'avatar tier tier rating fgc';
+    gap: 0 var(--space-3);
+    align-items: center;
+    padding: var(--space-2) var(--space-4);
+    border-top: 1px solid var(--border);
+    color: var(--text);
 }
 
-.PlayerList__TBody  {
-    color: var(--white-87);
-    text-align: center; 
+.PlayerList__TBody .PlayerList__Row:first-child {
+    border-top: 0;
 }
 
-.Avatar {
-    grid-area: avatar;
-}
-
-.Discord {
-    grid-area: discord;
-}
-
-.Tier {
-    grid-area: tier;
-}
-
-.Stability {
-    grid-area: stability;
-}
-
-.Avatar img {
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: 50%;
-    object-position: center;
-    object-fit: cover;
-}
-
-/* The badge only; the house it names is one tap away on the player's profile. */
-.Row .House {
-    grid-area: house;
+.PlayerList__Row > [role='gridcell'],
+.PlayerList__Row > [role='columnheader'] {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding-bottom: 0 !important;
+    justify-content: flex-start;
+    min-width: 0;
 }
 
-.Row .House img {
-    width: 2rem;
-    height: 2rem;
+.PlayerList__Row > .PlayerList__Avatar { grid-area: avatar; }
+.PlayerList__Row > .PlayerList__House { grid-area: house; }
+.PlayerList__Row > .PlayerList__Tier { grid-area: tier; gap: var(--space-1); }
+.PlayerList__Row > .PlayerList__Rating { grid-area: rating; justify-content: flex-end; }
+.PlayerList__Row > .PlayerList__Fgc { grid-area: fgc; justify-content: center; width: 1.25rem; }
+
+.PlayerList__Row > .PlayerList__Name {
+    grid-area: name;
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 700;
 }
 
-@media only screen and (max-width: 980px) {
-    .Row .House img {
-        width: 1.75rem;
-        height: 1.75rem;
+.PlayerList__Avatar img,
+.PlayerList__Avatar picture {
+    border-radius: 50%;
+}
+
+.PlayerList__Tier img {
+    flex: none;
+}
+
+.PlayerList__Tier span {
+    font: 600 var(--text-m) / 1 var(--accent-font);
+    padding-top: 2px;
+    letter-spacing: .02em;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.PlayerList__Row > .PlayerList__Rating {
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    padding-top: 3px;
+}
+
+.PlayerList__Fgc.valid { color: var(--success); font-weight: 700; }
+.PlayerList__Fgc.invalid { color: var(--text-muted); }
+
+/* The whole row is the link. */
+/* Out of the grid flow: as an auto-placed item it opened an empty implicit row under every line. */
+.PlayerList__Row > a {
+    position: absolute;
+    inset: 0;
+}
+
+.PlayerList__Row > a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .PlayerList__TBody .PlayerList__Row:hover {
+        background: var(--surface-2);
     }
 }
 
-.Discord a {
-    text-decoration: none;
-}
+@media (min-width: 640px) {
+    .PlayerList__THead {
+        position: sticky;
+        top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + var(--tap) + 2 * var(--space-3));
+        z-index: 1;
+        width: auto;
+        height: auto;
+        overflow: visible;
+        clip-path: none;
+        background: var(--surface-2);
+        border-bottom: 1px solid var(--border);
+    }
 
-.Tier p {
-    font-size: 1.2rem;
-    font-family: var(--accent-font);
-    color: var(--sun);
-    margin: 0;
-}
+    .PlayerList__THead .Row {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr) 28px 9rem 4rem 3rem;
+        grid-template-areas: 'avatar name house tier rating fgc';
+        gap: var(--space-3);
+        padding: var(--space-2) var(--space-4);
+        font-size: var(--text-xs);
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: var(--text-muted);
+    }
 
-.Stability .stable::after,
-.Stability .unstable::after {
-    content: '';
-    display: inline-block;
-    width: 1.5em;
-    height: 1.5em;
-    background: url('../style/image/valid.svg') no-repeat center/contain;
-}
+    .PlayerList__THead .Row > * {
+        display: flex;
+        align-items: center;
+    }
 
-.Stability .unstable::after {
-    background-image: url('../style/image/invalid.svg');
+    .PlayerList__THead .PlayerList__Avatar { grid-area: avatar; }
+    .PlayerList__THead .PlayerList__Name { grid-area: name; }
+    .PlayerList__THead .PlayerList__House { grid-area: house; }
+    .PlayerList__THead .PlayerList__Tier { grid-area: tier; }
+    .PlayerList__THead .PlayerList__Rating { grid-area: rating; justify-content: flex-end; }
+    .PlayerList__THead .PlayerList__Fgc { grid-area: fgc; justify-content: center; }
+
+    .PlayerList__Row {
+        grid-template-columns: 40px minmax(0, 1fr) 28px 9rem 4rem 3rem;
+        grid-template-areas: 'avatar name house tier rating fgc';
+        min-height: 56px;
+        gap: var(--space-3);
+    }
+
+    .PlayerList__Row > .PlayerList__Fgc {
+        width: auto;
+    }
 }

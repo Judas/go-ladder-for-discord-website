@@ -67,7 +67,7 @@ describe('App', () => {
         renderAt('/');
 
         await user.click(within(topBar()).getByRole('link', { name: 'Joueurs' }));
-        expect(await screen.findByRole('heading', { name: 'Liste des joueurs' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Joueurs' })).toBeInTheDocument();
     });
 
     it('opens the Plus sheet on the lore and the about page, and closes it when a link is followed', async () => {

@@ -48,7 +48,7 @@
     margin: 0;
 }
 
-@media only screen and (max-width: 560px) {
+@media (max-width: 639.98px) {
     .Lore__Exile img {
         width: 80px;
         height: 80px;

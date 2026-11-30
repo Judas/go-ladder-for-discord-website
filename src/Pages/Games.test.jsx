@@ -13,7 +13,7 @@ describe('Games', () => {
         await expectNoConsoleErrors(async () => {
             renderAt(<Games />);
             await screen.findByText(/6 parties en cours/);
-            await screen.findAllByRole('link', { name: 'Voir la partie' });
+            await screen.findAllByRole('link', { name: /^Voir la partie / });
         });
 
         expect(screen.getByRole('heading', { name: 'Parties' })).toBeInTheDocument();
@@ -22,7 +22,7 @@ describe('Games', () => {
         const recent = screen.getByRole('region', { name: 'Parties récentes' });
         expect(live.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-        expect(screen.getAllByRole('link', { name: 'Voir la partie' })).toHaveLength(fixtures.games.length);
+        expect(screen.getAllByRole('link', { name: /^Voir la partie / })).toHaveLength(fixtures.games.length);
     });
 
     it('keeps the recent games when the live list is unavailable', async () => {
@@ -30,6 +30,6 @@ describe('Games', () => {
         renderAt(<Games />);
 
         expect(await screen.findByText('La liste des parties en cours est momentanément indisponible.')).toBeInTheDocument();
-        expect(await screen.findAllByRole('link', { name: 'Voir la partie' })).toHaveLength(fixtures.games.length);
+        expect(await screen.findAllByRole('link', { name: /^Voir la partie / })).toHaveLength(fixtures.games.length);
     });
 });

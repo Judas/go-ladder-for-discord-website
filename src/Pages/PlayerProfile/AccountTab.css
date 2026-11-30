@@ -27,17 +27,13 @@
 }
 
 /* The whole row leads to the account on its server, when the server has a page to lead to (FOX has none). */
-.PlayerProfile__AccountItem > a::before {
-    content: '';
+/* Out of the grid flow: as an auto-placed item it opened an empty implicit row under every line. */
+.PlayerProfile__AccountItem > a {
     position: absolute;
     inset: 0;
 }
 
 .PlayerProfile__AccountItem > a:focus-visible {
-    outline: none;
-}
-
-.PlayerProfile__AccountItem > a:focus-visible::before {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
 }

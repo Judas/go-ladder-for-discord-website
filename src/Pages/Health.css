@@ -55,8 +55,10 @@
     cursor: pointer;
 }
 
-.Health__Button:hover {
-    opacity: .85;
+@media (hover: hover) {
+    .Health__Button:hover {
+        opacity: .85;
+    }
 }
 
 .Health__Auto {
@@ -152,7 +154,7 @@
     opacity: .6;
 }
 
-@media only screen and (max-width: 720px) {
+@media (max-width: 639.98px) {
     .Health__THead {
         display: none;
     }

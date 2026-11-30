@@ -191,7 +191,7 @@ function Side({player, colour, outcome, edge, award}) {
                          className={'MatchCard__Crest'} />
                 : <span className={'MatchCard__NoCrest'} aria-hidden={true} />}
             <span className={'MatchCard__Identity'}>
-                <Avatar src={player.discordAvatar} size={48} alt={''} hidden={true} />
+                <Avatar src={player.discordAvatar} size={36} alt={''} hidden={true} />
                 <span className={'MatchCard__Name'}>{player.discordName ?? player.discordId}</span>
                 <span className={'MatchCard__Colour'}>{colour}</span>
                 {award && <span className={'MatchCard__Award'}>{awardLabel(award)}</span>}

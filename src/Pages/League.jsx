@@ -141,6 +141,13 @@ function Standings({standings, sessionCount}) {
                 </TableElement>
             </div>
 
+            {/* The headers are single letters, and on a phone they are not shown at all: this says what they count. */}
+            <p className={'League__Legend'}>
+                <span><b>J</b> matchs joués</span>
+                <span><b>V</b> victoires</span>
+                <span><b>D</b> défaites</span>
+                <span><b>E</b> exemptions, sessions sans adversaire</span>
+            </p>
             <Scale sessionCount={sessionCount} />
         </>
     );
@@ -169,10 +176,10 @@ function StandingRow({player}) {
                     ? <Crest slug={player.house.slug} name={player.house.name} size={28} small={true} />
                     : <span className={'ReaderOnly'}>Sans maison</span>}
             </CellElement>
-            <CellElement colIndex={5} className={'League__Figure'}>{player.played}</CellElement>
-            <CellElement colIndex={6} className={'League__Figure'}>{player.won}</CellElement>
-            <CellElement colIndex={7} className={'League__Figure'}>{player.lost}</CellElement>
-            <CellElement colIndex={8} className={'League__Figure'}>{player.exempted}</CellElement>
+            <CellElement colIndex={5} className={'League__Figure League__Figure--played'} data-label={'J'}>{player.played}</CellElement>
+            <CellElement colIndex={6} className={'League__Figure League__Figure--won'} data-label={'V'}>{player.won}</CellElement>
+            <CellElement colIndex={7} className={'League__Figure League__Figure--lost'} data-label={'D'}>{player.lost}</CellElement>
+            <CellElement colIndex={8} className={'League__Figure League__Figure--exempted'} data-label={'E'}>{player.exempted}</CellElement>
             <CellElement colIndex={9} className={'League__Renown'}>{player.renown.total}</CellElement>
             <Link to={`/player/${player.discordId}`} />
         </RowElement>

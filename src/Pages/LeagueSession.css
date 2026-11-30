@@ -1,6 +1,6 @@
 .LeagueSession {
-    color: var(--white-87);
-    padding-bottom: 4rem;
+    color: var(--text);
+    padding-bottom: var(--space-8);
 }
 
 .LeagueSession__Dates {
@@ -26,7 +26,7 @@
 
 .LeagueSession__Matches {
     display: grid;
-    gap: 1rem;
+    gap: var(--space-3);
 }
 
 /* The break between the matches already closed and the ones still to play — the rule that closes the lore on the
@@ -37,136 +37,216 @@
     border-top: 1px solid var(--emperor);
 }
 
+/*
+ * A match. On a phone: black on the first line, white on the second, each a compact row with its crest, and the
+ * outcome under them — about 160px a match, where the stacked crest-player-status-player-crest column took 340.
+ * From 640px the two sides face each other across the outcome, crests on the outer edges.
+ *
+ * The verdict is the coloured edge of each side: green under the winner, red under the loser, gold under both when
+ * no winner was named — a fixture still to play, a forfeit, a draw.
+ */
 .MatchCard {
     display: grid;
-    grid-template-columns: 1fr auto 1fr;
-    gap: 1rem;
-    align-items: center;
-    background: var(--tundora);
-    border-radius: .5rem;
+    grid-template-columns: 1fr;
+    grid-template-areas:
+        'black'
+        'white'
+        'middle';
+    overflow: clip;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
 }
 
-/*
- * The crest is pushed to the outer edge of the card — left for black, right for white — so the two houses face each
- * other across the outcome. The DOM order is crest-first on both sides; only the direction is mirrored, so a screen
- * reader gets the two sides in the same order.
- *
- * The verdict is carried on that same outer edge: green under the winner, red under the loser, gold under both when
- * no winner was named — a fixture still to play, a forfeit, a draw. The border is declared on both edges at zero
- * width so only the colour changes with the outcome, and the side keeps its width whatever it is.
- */
+.MatchCard__Side.black { grid-area: black; }
+.MatchCard__Side.white { grid-area: white; }
+.MatchCard__Middle { grid-area: middle; }
+
 .MatchCard__Side {
     display: flex;
-    gap: .75rem;
+    gap: var(--space-3);
     align-items: center;
-    justify-content: flex-start;
-    text-decoration: none;
-    color: var(--white-87);
-    border: 0 solid var(--sun);
-    padding: 1rem;
-}
-
-.MatchCard__Side.black {
-    border-left-width: .4rem;
-    padding-left: .75rem;
-}
-
-.MatchCard__Side.white {
-    flex-direction: row-reverse;
-    border-right-width: .4rem;
-    padding-right: .75rem;
-}
-
-.MatchCard__Side.winner { border-color: var(--eucalyptus); }
-.MatchCard__Side.loser { border-color: var(--punch); }
-.MatchCard__Side.undecided { border-color: var(--sun); }
-
-/*
- * `flex: 1` is what keeps the avatars on one vertical line from card to card. Left to size itself, the identity is
- * as wide as the name it holds, and an avatar centred in it sits wherever that name ends — a long name and a short
- * one put their two avatars at two different x. Taking all the width the crest leaves makes that width the same on
- * every card, so the centre is the same too.
- */
-.MatchCard__Identity {
-    display: grid;
-    justify-items: center;
-    gap: .25rem;
-    flex: 1;
     min-width: 0;
+    min-height: 56px;
+    padding: var(--space-2) var(--space-4) var(--space-2) var(--space-3);
+    color: var(--text);
+    text-decoration: none;
+    border: 0 solid var(--accent);
+    border-left-width: 4px;
 }
 
-/* Keeps the identity where it sits when a player has no house, so the two sides stay aligned. */
-.MatchCard__NoCrest {
-    width: 128px;
-    height: 64px;
-    flex: none;
+.MatchCard__Side + .MatchCard__Side,
+.MatchCard__Side.white {
+    border-top: 1px solid var(--border);
+}
+
+.MatchCard__Side.winner { border-left-color: var(--success); border-right-color: var(--success); }
+.MatchCard__Side.loser { border-left-color: var(--danger); border-right-color: var(--danger); }
+.MatchCard__Side.undecided { border-left-color: var(--accent); border-right-color: var(--accent); }
+
+.MatchCard__Side:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .MatchCard__Side:hover {
+        background: var(--surface-2);
+    }
 }
 
 .MatchCard__Crest {
     flex: none;
-    width: 128px;
+    width: 40px;
+    height: 40px;
+    object-fit: contain;
 }
 
-.MatchCard__Identity img,
-.MatchCard__Identity picture {
+/* Keeps the identity where it sits when a player has no house, so the sides stay aligned. */
+.MatchCard__NoCrest {
+    flex: none;
+    width: 40px;
+    height: 40px;
+}
+
+/* Avatar, then the name with the colour and any award on a line under it. */
+.MatchCard__Identity {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+        'avatar name'
+        'avatar meta';
+    column-gap: var(--space-3);
+    align-items: center;
+    flex: 1;
+    min-width: 0;
+}
+
+.MatchCard__Identity > picture,
+.MatchCard__Identity > img,
+.MatchCard__Identity > .Avatar__Empty {
+    grid-area: avatar;
     border-radius: 50%;
 }
 
-/* Gold now means "no verdict" on this card, so the winner's name follows its own edge instead. */
-.MatchCard__Side.winner .MatchCard__Name {
-    color: var(--eucalyptus);
-    font-weight: bold;
+.MatchCard__Identity img {
+    border-radius: 50%;
 }
 
-/* Gold now means "no verdict" on this card, so the winner's name follows its own edge instead. */
-.MatchCard__Side.loser .MatchCard__Name {
-    color: var(--punch);
-    font-weight: bold;
-}
-
-/* nowrap was missing, so the ellipsis never fired and a long name pushed the crest off its edge instead. */
 .MatchCard__Name {
-    max-width: 100%;
-    text-align: center;
+    grid-area: name;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 700;
 }
+
+.MatchCard__Side.winner .MatchCard__Name { color: var(--success); }
+.MatchCard__Side.loser .MatchCard__Name { color: var(--danger); }
 
 .MatchCard__Colour {
-    font-size: .7rem;
+    grid-area: meta;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: .05em;
-    opacity: .6;
+    letter-spacing: .06em;
+    color: var(--text-muted);
 }
 
-/* A ruled side names its award, under the colour: it is what the renown was counted on. */
+/* A ruled side names its award, beside the colour: it is what the renown was counted on. */
 .MatchCard__Award {
-    padding: .125rem .5rem;
-    font-size: .7rem;
+    grid-area: meta;
+    justify-self: end;
+    padding: 1px var(--space-2);
+    font-size: var(--text-xs);
     text-transform: uppercase;
     letter-spacing: .05em;
     border: 1px solid currentColor;
-    border-radius: 1rem;
+    border-radius: 10px;
 }
 
 .MatchCard__Middle {
-    display: grid;
-    justify-items: center;
-    gap: .5rem;
-    min-width: 7rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding: var(--space-2) var(--space-4);
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
 }
 
 .MatchCard__Outcome {
-    font-family: var(--accent-font);
-    font-size: 1.25rem;
-    line-height: 1;
-    text-align: center;
+    font: 600 var(--text-l) / 1 var(--accent-font);
+    padding-top: 3px;
 }
 
 .MatchCard__Link {
-    font-size: .8rem;
-    color: var(--sun);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+    font-size: var(--text-s);
+    color: var(--accent);
+}
+
+@media (min-width: 640px) {
+    .MatchCard {
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        grid-template-areas: 'black middle white';
+    }
+
+    .MatchCard__Side {
+        min-height: 88px;
+        padding: var(--space-3) var(--space-4);
+    }
+
+    .MatchCard__Side.white {
+        flex-direction: row-reverse;
+        border-top: 0;
+        border-left-width: 0;
+        border-right-width: 4px;
+        text-align: right;
+    }
+
+    .MatchCard__Side.white .MatchCard__Identity {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            'name avatar'
+            'meta avatar';
+    }
+
+    .MatchCard__Side.white .MatchCard__Award {
+        justify-self: start;
+    }
+
+    .MatchCard__Crest,
+    .MatchCard__NoCrest {
+        width: 64px;
+        height: 64px;
+    }
+
+    .MatchCard__Middle {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        justify-content: center;
+        gap: var(--space-1);
+        min-width: 7.5rem;
+        padding: var(--space-3);
+        border-top: 0;
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+    }
+
+    .MatchCard__Link {
+        min-height: 0;
+    }
+}
+
+@media (min-width: 1024px) {
+    .MatchCard__Crest,
+    .MatchCard__NoCrest {
+        width: 88px;
+        height: 88px;
+    }
 }
 
 .LeagueSession__Exemptions {
@@ -180,15 +260,19 @@
     display: flex;
     gap: .75rem;
     align-items: center;
-    padding: .5rem .75rem;
-    background: var(--tundora);
-    border-radius: .25rem;
+    min-height: var(--tap);
+    padding: var(--space-2) var(--space-3);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
     text-decoration: none;
-    color: var(--white-87);
+    color: var(--text);
 }
 
-.LeagueSession__Exempt:hover {
-    background: var(--emperor);
+@media (hover: hover) {
+    .LeagueSession__Exempt:hover {
+        background: var(--surface-2);
+    }
 }
 
 .LeagueSession__Exempt img,
@@ -220,18 +304,4 @@
 
 .LeagueSession__Back a {
     color: var(--sun);
-}
-
-@media only screen and (max-width: 560px) {
-    .MatchCard {
-        grid-template-columns: 1fr;
-    }
-
-    /* Stacked, two bars facing away from each other read as a broken frame — both go to the left instead. */
-    .MatchCard__Side.white {
-        border-right-width: 0;
-        border-left-width: .25rem;
-        padding-right: 0;
-        padding-left: .75rem;
-    }
 }

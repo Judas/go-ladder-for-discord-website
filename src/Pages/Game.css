@@ -1,163 +1,168 @@
+/*
+ * A game: the two players, then the board. On a phone the board takes the width it is given but never more than the
+ * height left under the bars, so a phone turned sideways still shows the whole goban.
+ *
+ * ⚠ The mobile block this replaces opened with `all: initial`, after the width and alignment it set: it wiped those,
+ * and the page's font and colour with them — player names rendered in the browser's default serif.
+ */
 .Game {
-    position: sticky;
     display: grid;
-    grid-template-rows: 5rem 1fr;
-    gap: 1rem;
-    height: calc(80vh - 0rem);
-}
-
-@media only screen and (max-width: 980px) {
-    .Game {
-        width: min(96%, 60rem);
-        justify-items: center;
-        align-items: center;
-        justify-content: center;
-
-        all: initial;
-        z-index: 1000;
-        inset: 0;
-        display: grid;
-        grid-template-rows: min-content 1fr;
-        gap: 1rem;
-        padding: .5rem;
-        background: rgba(0,0,0, .8);
-    }
+    gap: var(--space-4);
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-6);
 }
 
 .Game__header {
-    margin: 1rem 1rem 0 1rem;
     display: grid;
-    grid-template-columns: 0.5fr 2fr 0.5fr 2fr 0.5fr;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
+    gap: var(--space-2);
 }
 
-@media only screen and (max-width: 980px) {
-    .Game__header {
-        display: block;
-        padding: 0;
-        margin: 0 auto;
-        width: 96%;
-    }
+.Game__Vs {
+    font: 600 var(--text-l) / 1 var(--accent-font);
+    color: var(--text-muted);
 }
 
 .Game__Player {
-    background: var(--tundora);
-    border-radius: 1rem;
-    display: flex;
-    margin: 0;
-    justify-content: center;
-    align-items: center;
-}
-
-@media only screen and (max-width: 980px) {
-    .Game__Player {
-        margin: 0.5rem;
-    }
-}
-
-.Game__Player img {
-    border-radius: 50%;
-}
-
-.Game__Player span {
-    align-items: center;
-}
-
-.Game__PlayerName {
-    color: var(--white-87);
-    margin: 0;
     display: flex;
     align-items: center;
-}
-
-.Game__PlayerName span {
-    margin: 0 1rem 0 1rem;
-    max-width: 200px;
-}
-
-@media only screen and (max-width: 980px) {
-    .Game__PlayerName span {
-        margin: 0 0 0 0.25rem;
-    }
-}
-
-.Game__PlayerName a {
-    color: inherit;
+    gap: var(--space-3);
+    min-width: 0;
+    min-height: 56px;
+    padding: var(--space-2) var(--space-3);
+    color: var(--text);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
     text-decoration: none;
 }
 
-@media only screen and (max-width: 980px) {
-    .Game__PlayerTier {
-        margin: 0.25rem;
-        text-align: center;
+.Game__Player--white {
+    flex-direction: row-reverse;
+    text-align: right;
+}
+
+.Game__Player picture,
+.Game__Player > img,
+.Game__Player > .Avatar__Empty {
+    flex: none;
+    border-radius: 50%;
+}
+
+.Game__Player picture img {
+    border-radius: 50%;
+}
+
+@media (hover: hover) {
+    .Game__Player:hover {
+        border-color: var(--accent);
     }
+}
+
+.Game__Player:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.Game__PlayerText {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+}
+
+.Game__PlayerName {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    font-weight: 700;
+}
+
+.Game__Player--white .Game__PlayerName {
+    flex-direction: row-reverse;
+}
+
+.Game__PlayerName > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.Game__Stone {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.Game__Stone.black {
+    background: #111;
+    box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.Game__Stone.white {
+    background: #EEE;
 }
 
 .Game__PlayerTier {
-    margin: 0;
-    color: var(--sun);
-    font-size: 1.5rem;
-    margin-top: 0.5rem;
-    font-family: var(--accent-font);
-    text-align: center;
-}
-
-.Game__PlayerRating {
-    color: var(--white-87);
-    margin: 0.2rem 0 0 .5rem;
-    font-size: medium;
-    border: 2px solid var(--sun);
-    border-radius: 0.5rem;
-    padding: 0.5rem;
-}
-
-@media only screen and (max-width: 980px) {
-    .Game__PlayerRating {
-        margin: 0.25rem;
-    }
-}
-
-.Game__Actions {
-    text-align: center;
+    display: flex;
     align-items: center;
-    justify-content: center;
-    display: grid;
-    color: var(--white-87);
+    gap: var(--space-1);
+    font: 600 var(--text-m) / 1 var(--accent-font);
+    letter-spacing: .02em;
+    color: var(--accent);
 }
 
-@media only screen and (max-width: 980px) {
-    .Game__Actions {
-        grid-column: 1/-1;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 1rem;
-        justify-content: center;
-        text-align: center;
-        align-items: center;
+.Game__Player--white .Game__PlayerTier {
+    justify-content: flex-end;
+}
+
+/* Below 640px the avatar goes: two names side by side need the room more than two pictures. */
+@media (max-width: 639.98px) {
+    .Game__Player picture,
+    .Game__Player > img,
+    .Game__Player > .Avatar__Empty {
+        display: none;
     }
 }
 
-.Game__Actions p {
-    margin: 0;
-}
-
-.Game__Actions button,
-.Game__Actions a {
-    margin-top: .5rem;
-    font-size: .75rem;
-}
-
-.Game__Share {
-    background: var(--white-87);
-    cursor: pointer;
-}
-
+/*
+ * The board. Its width is capped by the height that is left once the top bar, the players and the bottom bar are
+ * out, so the goban fits on screen in landscape; 280px is the floor below which it stops being readable at all.
+ */
 .Game__Goban {
-    position: relative;
-    z-index: 1;
-    margin: 0 1rem 0 1rem;
+    width: min(100%, max(280px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 7rem)));
+    margin: 0 auto;
 }
 
+/*
+ * A phone held sideways has about 260px between the two bars. The players bar goes — WGo names both players right
+ * above the board — and the floor drops, so the whole goban fits without scrolling.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+    .Game__header {
+        display: none;
+    }
+
+    .Game {
+        padding-top: var(--space-2);
+    }
+
+    .Game__Goban {
+        width: min(100%, max(200px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 5rem)));
+    }
+}
+
+@media (min-width: 1024px) {
+    .Game__Goban {
+        /* Two columns from here (WGo's right-hand info box takes about a third), so the board's share of the height
+           allows a wider container. */
+        width: min(100%, max(640px, calc((100dvh - var(--header-height) - 8rem) * 1.5)));
+    }
+}
+
+/* ---- WGo's own DOM ---- */
 
 .wgo-menu-item-permalink {
     display: none;
@@ -165,26 +170,20 @@
 
 .wgo-info-value a {
     display: block;
-    padding: .75em 1.25em;
-    background: var(--sun);
-    color: var(--cod-gray);
+    padding: .125em;
+    color: var(--on-accent);
+    background: var(--accent);
     border: none;
-    text-decoration: none;
+    border-radius: var(--radius-s);
     text-align: center;
-    border-radius: .5rem;
+    text-decoration: none;
     cursor: pointer;
 }
 
-.wgo-info-value a {
-    padding: .125em;
+.wgo-xsmall .wgo-player-bottom-wrapper .wgo-box-title {
+    display: none;
 }
 
-@media only screen and (max-width: 980px) {
-    .wgo-player-bottom-wrapper .wgo-box-title {
-        display: none;
-    }
-
-    .wgo-player-bottom-wrapper .wgo-comments-content {
-        left: 0px !important;
-    }
+.wgo-xsmall .wgo-player-bottom-wrapper .wgo-comments-content {
+    left: 0 !important;
 }

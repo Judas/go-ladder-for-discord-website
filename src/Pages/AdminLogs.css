@@ -43,8 +43,10 @@
     cursor: pointer;
 }
 
-.AdminLogs__Button:hover {
-    opacity: .85;
+@media (hover: hover) {
+    .AdminLogs__Button:hover {
+        opacity: .85;
+    }
 }
 
 .AdminLogs__Output {
@@ -74,7 +76,7 @@
     opacity: .6;
 }
 
-@media only screen and (max-width: 600px) {
+@media (max-width: 639.98px) {
     .AdminLogs__Toolbar {
         align-items: stretch;
         flex-direction: column;

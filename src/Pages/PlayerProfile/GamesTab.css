@@ -58,17 +58,13 @@
     background: var(--surface-2);
 }
 
-.PlayerProfile__GameItem > a::before {
-    content: '';
+/* Out of the grid flow: as an auto-placed item it opened an empty implicit row under every line. */
+.PlayerProfile__GameItem > a {
     position: absolute;
     inset: 0;
 }
 
 .PlayerProfile__GameItem > a:focus-visible {
-    outline: none;
-}
-
-.PlayerProfile__GameItem > a:focus-visible::before {
     outline: 2px solid var(--accent);
     outline-offset: -2px;
 }

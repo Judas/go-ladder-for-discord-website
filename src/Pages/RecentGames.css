@@ -1,145 +1,163 @@
+/*
+ * The recent games: one compact card per game, in a single list card on a phone and two columns from 640px. Black on
+ * the left, white on the right, the date between them; the winner's side carries the check and full-strength text.
+ */
+/* `.Container` sets `margin: 0 auto`; the two classes together are what let the top margin through. */
+.RecentGames.Container {
+    margin-top: var(--space-6);
+}
+
 .RecentGames__list {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: 3rem;
-    width: min(80rem, 100%);
-    margin: 0 auto;
-    padding-top: 2rem !important;
-    border-top: 1px solid var(--emperor);
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
 }
 
+@media (min-width: 640px) {
+    .RecentGames__list {
+        grid-template-columns: 1fr 1fr;
+        column-gap: 1px;
+        background: var(--border);
+    }
+}
+
+.RecentGames__list > li {
+    display: block;
+    background: var(--surface-1);
+}
+
+/* Black on the first line, white on the second, the date on the right: a name gets the card's whole width. */
 .GameCard {
     position: relative;
-    z-index: 1;
     display: grid;
-    grid-template: 'vs' min-content 'black' min-content 'goban' 1fr 'white' min-content / 100%;
-    gap: .25rem;
-    background: var(--tundora);
-    border-radius: .5rem;
-    overflow: hidden;
-    box-shadow: 0 0 0 2px var(--sun);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+        'black date'
+        'white date';
+    align-items: center;
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-top: 1px solid var(--border);
 }
 
-.GameCard a {
+.GameCard__side--black { grid-area: black; }
+.GameCard__side--white { grid-area: white; }
+.GameCard__date { grid-area: date; }
+
+.RecentGames__list > li:first-child .GameCard {
+    border-top: 0;
+}
+
+@media (min-width: 640px) {
+    .RecentGames__list > li:nth-child(2) .GameCard {
+        border-top: 0;
+    }
+}
+
+@media (hover: hover) {
+    .GameCard:hover {
+        background: var(--surface-2);
+    }
+}
+
+.GameCard__link {
     position: absolute;
     inset: 0;
-    z-index: 1;
 }
 
-.GameCard__title {
-    grid-area: vs;
+.GameCard__link:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.GameCard__side {
     display: grid;
-    grid-template-columns: 1fr max-content 1fr;
-    grid-template-rows: calc(.75rem + 40px) 1fr;
-    place-items: center;
-    gap: .75rem;
-    padding: .5rem 0;
-    margin: 0 0 .5rem;
-    color: var(--white-87);
-    font-weight: 400;
-    font-size: 1rem;
-    background: var(--mine-shaft);
+    grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr);
+    grid-template-areas: 'avatar player tier';
+    column-gap: var(--space-2);
+    align-items: center;
+    min-width: 0;
+    color: var(--text-muted);
 }
 
-.GameCard__title img {
+.GameCard__side.winner {
+    color: var(--text);
+}
+
+.GameCard__side > picture,
+.GameCard__side > img,
+.GameCard__side > .Avatar__Empty {
+    grid-area: avatar;
+    border-radius: 50%;
+}
+
+.GameCard__avatar {
     border-radius: 50%;
 }
 
 .GameCard__player {
-    display: grid;
-    grid-row: 1 / -1;
-    place-items: center;
-    text-align: center;
-}
-
-.GameCard__player.winner .GameCard__avatar {
-    border: 3px solid var(--sun);
-}
-
-.GameCard__player.winner {
-    color: var(--sun);
-}
-
-.GameCard__player span {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    max-width: 10ch;
-}
-
-.GameCard__vs {
-    grid-column: 2;
-    grid-row: 1;
+    grid-area: player;
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-width: 0;
+    margin: 0;
+    font-size: var(--text-s);
+    font-weight: 700;
 }
 
 .GameCard__name {
-    grid-area: black;
-    display: grid;
-    justify-content: center;
-    gap: 1ch;
-    grid-template-columns: .75rem auto max-content;
-    padding: 0 1rem;
-    margin: 0;
-    color: var(--white-87);
-    align-items: center;
-    text-align: center;
-    font-size: .875rem;
-}
-
-.GameCard__name span {
     overflow: hidden;
-    white-space: nowrap;
     text-overflow: ellipsis;
-    max-width: 100%;
+    white-space: nowrap;
 }
 
-.GameCard__name.white {
-    grid-area: white;
-    margin-bottom: .5rem;
-}
-
-.GameCard__name::after {
-    order: -1;
-    display: block;
-    width: .75rem;
-    height: .75rem;
-    background: black;
+.GameCard__stone {
+    flex: none;
+    width: 10px;
+    height: 10px;
     border-radius: 50%;
-    content: '';
 }
 
-.GameCard__name.white::after {
-    order: -1;
-    display: block;
-    width: .75rem;
-    height: .75rem;
-    background: white;
-    border-radius: 50%;
-    content: '';
+.GameCard__stone.black {
+    background: #111;
+    box-shadow: 0 0 0 1px var(--border-strong);
+}
+
+.GameCard__stone.white {
+    background: #EEE;
+}
+
+.GameCard__won {
+    flex: none;
+    color: var(--success);
 }
 
 .GameCard__tier {
-    font-size: 1rem;
-    font-family: var(--accent-font);
-    color: var(--sun);
-    padding-top: 0.2rem;
+    grid-area: tier;
+    margin: 0;
+    min-width: 0;
+    font: 600 var(--text-m) / 1 var(--accent-font);
+    padding-top: 2px;
+    letter-spacing: .02em;
+    color: var(--accent);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
-.GameCard__board {
-    grid-area: goban;
-    min-height: 14rem;
+.GameCard__side:not(.winner) .GameCard__tier {
+    opacity: .7;
 }
 
-.GameCard .wgo-player-main {
-    margin-top: auto;
-    position: relative;
-    z-index: -1;
-    pointer-events: none;
+.GameCard__date {
+    margin: 0;
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+    text-align: center;
+    white-space: nowrap;
 }
-
-.GameCard .wgo-player-bottom,
-.GameCard .wgo-player-right,
-.GameCard .wgo-player-top {
-    display: none !important;
-}
-

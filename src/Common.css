@@ -478,7 +478,7 @@ a:focus-visible {
     flex-direction: column;
     margin-bottom: var(--space-4);
     align-items: start;
-    overflow: hidden;
+    overflow: clip;
 }
 
 .Card .CardHeader,
@@ -556,4 +556,22 @@ a:focus-visible {
 .NotFound__Text {
     color: var(--text-muted);
     margin: 0;
+}
+
+/* A section's heading inside a page: under the PageTitle, above a card or a list. */
+.SectionTitle {
+    margin: 0 0 var(--space-3);
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    letter-spacing: .02em;
+    color: var(--text);
+}
+
+/*
+ * Every ARIA table cell on the site is a centred grid by default. Moved here from PlayerList.css, where it lived for
+ * the whole site without saying so; pages that lay out their own cells outweigh it with a class plus the role.
+ */
+div[role="gridcell"] {
+    display: grid;
+    align-content: center;
+    justify-items: center;
 }

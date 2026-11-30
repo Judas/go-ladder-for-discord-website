@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 
 import Loader from "../Components/Loader.jsx";
 import Avatar from "../Components/Avatar.jsx";
-import WGOPlayer from "../Components/WGOPlayer.jsx";
 import useApi from "../hooks/useApi.js";
 
 import './RecentGames.css';
@@ -12,7 +11,8 @@ export default function RecentGames() {
     const { status, data } = useApi("/api/games");
 
     return (
-        <section className={'RecentGames'} aria-label={'Parties récentes'}>
+        <section className={'RecentGames Container'} aria-label={'Parties récentes'}>
+            <h3 className={'SectionTitle'}>Parties récentes</h3>
             <RecentGamesBody status={status} games={data ?? []} />
         </section>
     );
@@ -34,34 +34,36 @@ function RecentGamesBody({ status, games }) {
     }
 }
 
+/**
+ * One game, as a compact card: the two players, their tier, who won, and the date. The whole card leads to the
+ * game page.
+ *
+ * It used to embed a full WGo board per game, which made the home page about 9 000px tall on a phone and mounted a
+ * board (and a resize listener) per card. The board lives on the game page, where there is room to read it.
+ */
 function GameCard({game}) {
     return (
         <article className={'GameCard'}>
-            <h3 className={'GameCard__title'}>
-                <span className={`GameCard__player ${game.result === "black" ? 'winner' : ''}`}>
-                    <Avatar src={game.black.discordAvatar} size={40} alt={game.black.discordName} className={'GameCard__avatar'}/>
-                    <span>{game.black.discordName}</span>
-                </span>
-                <span className={'GameCard__vs'}>vs</span>
-                <span className={`GameCard__player ${game.result === "white" ? 'winner' : ''}`}>
-                    <Avatar src={game.white.discordAvatar} size={40} alt={game.white.discordName} className={'GameCard__avatar'}/>
-                    <span>{game.white.discordName}</span>
-                </span>
-            </h3>
-
-            <p className={`GameCard__name black`}>
-                <span>{game.black.discordName}</span> <span className={`GameCard__tier`}>{game.black.tierName}</span>
-            </p>
-
-            <div className={'GameCard__board'}>
-                <WGOPlayer sgf={game.sgf} gameLink={game.gameLink} move={42} />
-            </div>
-
-            <p className={`GameCard__name white`}>
-                <span>{game.white.discordName}</span> <span className={`GameCard__tier`}>{game.white.tierName}</span>
-            </p>
-
-            <Link to={`/game/${game.goldId}`}><span className={'ReaderOnly'}>Voir la partie</span></Link>
+            <Side player={game.black} colour={'black'} won={game.result === 'black'} />
+            <p className={'GameCard__date Numeric'}>{game.date}</p>
+            <Side player={game.white} colour={'white'} won={game.result === 'white'} />
+            <Link to={`/game/${game.goldId}`} className={'GameCard__link'}>
+                <span className={'ReaderOnly'}>Voir la partie {game.black.discordName} contre {game.white.discordName}</span>
+            </Link>
         </article>
+    );
+}
+
+function Side({player, colour, won}) {
+    return (
+        <div className={`GameCard__side GameCard__side--${colour}${won ? ' winner' : ''}`}>
+            <Avatar src={player.discordAvatar} size={28} alt={''} className={'GameCard__avatar'}/>
+            <p className={'GameCard__player'}>
+                <span className={`GameCard__stone ${colour}`} aria-hidden={'true'} />
+                <span className={'GameCard__name'}>{player.discordName}</span>
+                {won && <span className={'GameCard__won'}><span aria-hidden={'true'}>✓</span><span className={'ReaderOnly'}> vainqueur</span></span>}
+            </p>
+            <p className={'GameCard__tier'}>{player.tierName}</p>
+        </div>
     );
 }

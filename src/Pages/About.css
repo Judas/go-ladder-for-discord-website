@@ -1,62 +1,69 @@
 .About {
-    color: var(--white-87);
-    font-size: 1.25rem;
-    line-height: 1.4;
+    display: grid;
+    gap: var(--space-4);
+    max-width: 48rem;
+    padding-bottom: var(--space-8);
+    color: var(--text);
+    line-height: 1.6;
 }
 
-.About__text a {
-    color: var(--sun);
-}
-
+/* Left-aligned: justified text on a phone's narrow column opened rivers of space between words. */
 .About__text {
-    text-align: justify;
     margin: 0;
 }
 
-.About__tiers {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-    gap: 1.5rem;
-    align-items: center;
-    justify-items: center;
-    justify-content: center;
-    align-content: center;
+.About__text a,
+.About__credits a {
+    color: var(--accent);
 }
 
-@media only screen and (max-width: 980px) {
-    .About__tiers {
-        display: grid;
-        grid-template-rows: 1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-        grid-template-columns: none;
-    }
+/* The eight divisions, four to a row on a phone (where they used to stack one per row, ~1 600px of shields). */
+.About__tiers {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+    gap: var(--space-3);
+    margin: var(--space-2) 0;
 }
 
 .About__tierItem {
-    display: grid;
-    grid-template-rows: min-content 1fr;
-    align-items: center;
+    display: grid !important;
     justify-items: center;
-    justify-content: center;
-    align-content: center;
+    gap: 2px;
+    padding: var(--space-2) var(--space-1);
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
 }
 
-.About__tierItem p {
-    margin: 0;
-    color: var(--sun);
-    font-size: 1.1rem;
-    font-family: var(--accent-font);
+.About__tierItem img {
+    width: 48px;
+    height: 48px;
 }
 
-.About__credits {
-    padding: 2rem;
-    font-size: 1rem;
-}
-
-.About__credits p {
-    color: var(--white-87);
+.About__tierName {
+    font: 600 var(--text-m) / 1 var(--accent-font);
+    padding-top: 2px;
+    color: var(--accent);
     text-align: center;
 }
 
-.About__credits a {
-    color: var(--sun);
+.About__tierRange {
+    font-size: var(--text-xs);
+    color: var(--text-muted);
+}
+
+@media (min-width: 640px) {
+    .About__tierItem img {
+        width: 64px;
+        height: 64px;
+    }
+}
+
+.About__credits {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--border);
+    font-size: var(--text-s);
+    color: var(--text-muted);
+    text-align: center;
 }

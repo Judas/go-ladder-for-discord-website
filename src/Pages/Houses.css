@@ -10,7 +10,7 @@
     margin: 0 0 3rem 0;
 }
 
-@media only screen and (max-width: 760px) {
+@media (max-width: 639.98px) {
     .Houses__List {
         grid-template-columns: 1fr;
     }
@@ -47,8 +47,10 @@
     --outlineColor: var(--house-color);
 }
 
-.HouseCard__Link:hover .HouseCard__Name {
-    color: var(--sun);
+@media (hover: hover) {
+    .HouseCard__Link:hover .HouseCard__Name {
+        color: var(--sun);
+    }
 }
 
 .HouseCard__Crest {
@@ -114,14 +116,18 @@
     object-fit: cover;
 }
 
-.HouseCard__Leader:hover .HouseCard__LeaderName {
-    color: var(--sun);
+@media (hover: hover) {
+    .HouseCard__Leader:hover .HouseCard__LeaderName {
+        color: var(--sun);
+    }
 }
 
 /* Orange on that cyan is as unreadable as white was, so the hover is marked without a colour change here. */
-.HouseCard--NEXUS_ALPHA .HouseCard__Leader:hover .HouseCard__LeaderName {
-    color: var(--house-ink);
-    text-decoration: underline;
+@media (hover: hover) {
+    .HouseCard--NEXUS_ALPHA .HouseCard__Leader:hover .HouseCard__LeaderName {
+        color: var(--house-ink);
+        text-decoration: underline;
+    }
 }
 
 .HouseCard__LeaderName {

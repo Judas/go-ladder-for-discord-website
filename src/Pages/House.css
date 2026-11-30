@@ -1,6 +1,6 @@
 .House {
-    color: var(--white-87);
-    padding-bottom: 4rem;
+    color: var(--text);
+    padding-bottom: var(--space-8);
     /* What to write on the house colour — the ranking header is filled with it. Same rule as the cards on /houses. */
     --house-ink: var(--white-87);
 }
@@ -13,84 +13,67 @@
 .House__Identity {
     display: grid;
     justify-items: center;
-    gap: .5rem;
-    padding: 1.5rem 1rem;
-    background: var(--mine-shaft);
-    border: .2rem solid var(--house-color);
-    border-radius: .5rem;
+    gap: var(--space-2);
+    padding: var(--space-5) var(--space-4);
+    background: var(--surface-1);
+    border: 1px solid color-mix(in srgb, var(--house-color) 60%, var(--border));
+    border-radius: var(--radius-m);
 }
 
+/* 128px on a phone, where the full 256 used to fill most of the first screen; up to 200px on a wide one. */
 .House__Crest {
+    width: clamp(128px, 28vw, 200px);
+    height: auto;
     filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .5));
 }
 
 .House__Tagline {
-    margin: .5rem 0 0 0;
+    margin: var(--space-2) 0 0;
     font-style: italic;
-    font-size: 1rem;
     text-align: center;
-    color: var(--sun);
+    color: var(--accent);
 }
 
 .House__Figures {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 2rem;
-    margin: .5rem 0 0 0;
+    gap: var(--space-6);
+    margin: var(--space-2) 0 0;
     text-align: center;
 }
 
 .House__Figures dt {
-    font-size: .75rem;
+    font-size: var(--text-xs);
     text-transform: uppercase;
-    letter-spacing: .05em;
-    opacity: .6;
+    letter-spacing: .08em;
+    color: var(--text-muted);
 }
 
 .House__Figures dd {
     margin: 0;
-    font-family: var(--accent-font);
-    font-size: 2rem;
-    line-height: 1.1;
+    font: 600 var(--text-2xl) / 1.1 var(--accent-font);
+    font-variant-numeric: tabular-nums;
 }
 
 .House__Description {
     max-width: 42rem;
-    margin: 2rem auto;
+    margin: var(--space-6) auto;
     line-height: 1.7;
-    text-align: center;
 }
 
-/* The title centred on the page, with the info button riding beside it rather than displacing it. */
+/* The title on the left, the info button beside it. */
 .House__RankingHeader {
-    position: relative;
     display: flex;
-    gap: .5rem;
+    gap: var(--space-1);
     align-items: center;
-    justify-content: center;
-    margin: 2rem 0 1rem 0;
+    margin: var(--space-6) 0 var(--space-3);
 }
 
 .House__RankingTitle {
     margin: 0;
-    font-family: var(--accent-font);
-    font-size: 2rem;
-    color: var(--sun);
-    text-align: center;
-}
-
-.House__ScoringButton {
-    display: flex;
-    padding: 0;
-    background: none;
-    border: none;
-    cursor: pointer;
-    color: var(--sun);
-}
-
-.House__ScoringButton svg {
-    width: 24px;
-    height: 24px;
+    font: 600 var(--text-2xl) / 1 var(--accent-font);
+    padding-top: 4px;
+    color: var(--text);
 }
 
 .House__ScoringList li {
@@ -124,74 +107,166 @@
 }
 
 /*
- * Everything on one line. The seven scoring columns are fixed and narrow, so on a phone the row is wider than the
- * screen — this scrolls sideways rather than squashing the figures into each other.
+ * The ranking. Below 1024px it opens compact — rank, avatar, name, total — and "Détail des points" brings in the seven
+ * scoring columns and the adjustment, scrolling sideways with the rank and the name pinned on the left so a line can
+ * still be read across. From 1024px every column is shown and the toggle is hidden.
  */
+.House__DetailToggle {
+    margin-bottom: var(--space-3);
+}
+
+/* `.Button.` in front: `.Button` sets its own display, and the two would otherwise tie. */
+@media (min-width: 1024px) {
+    .Button.House__DetailToggle {
+        display: none;
+    }
+}
+
 .House__RankingScroll {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-m);
+    overflow: clip;
+}
+
+.House__RankingScroll--detailed {
     overflow-x: auto;
 }
 
 .House__Ranking {
     display: grid;
-    min-width: 34rem;
 }
 
 .House__RankingHead .Row,
 .House__Row {
     position: relative;
     display: grid;
-    grid-template-columns: 2.5rem 2.5rem minmax(6rem, 1fr) repeat(7, 2rem) 2.5rem 3.5rem;
-    gap: .5rem;
+    grid-template-columns: 2rem 40px minmax(0, 1fr) 3.5rem;
+    gap: var(--space-3);
     align-items: center;
-    padding: .5rem .75rem;
+    min-height: 56px;
+    padding: var(--space-2) var(--space-4);
+}
+
+/* Compact: the seven columns and the adjustment are left to the detail. */
+.House__Point {
+    display: none !important;
+}
+
+.House__RankingScroll--detailed .House__Ranking {
+    min-width: 36rem;
+}
+
+.House__RankingScroll--detailed .House__RankingHead .Row,
+.House__RankingScroll--detailed .House__Row {
+    grid-template-columns: 2rem minmax(7rem, 1fr) repeat(7, 2rem) 2.5rem 3.5rem;
+}
+
+.House__RankingScroll--detailed .House__Point {
+    display: grid !important;
+}
+
+/* In the detail the avatar gives its room to the figures, and the rank and the name stay in view while they scroll. */
+.House__RankingScroll--detailed .House__Avatar {
+    display: none !important;
+}
+
+.House__RankingScroll--detailed .House__Rank,
+.House__RankingScroll--detailed .House__Name {
+    position: sticky;
+    z-index: 1;
+    align-self: stretch;
+    background: inherit;
+}
+
+.House__RankingScroll--detailed .House__Rank {
+    left: 0;
+}
+
+.House__RankingScroll--detailed .House__Name {
+    left: calc(2rem + var(--space-3));
+}
+
+@media (min-width: 1024px) {
+    .House__RankingScroll {
+        overflow: clip;
+    }
+
+    .House__Ranking,
+    .House__RankingScroll--detailed .House__Ranking {
+        min-width: 0;
+    }
+
+    .House__RankingHead .Row,
+    .House__Row,
+    .House__RankingScroll--detailed .House__RankingHead .Row,
+    .House__RankingScroll--detailed .House__Row {
+        grid-template-columns: 2rem 40px minmax(8rem, 1fr) repeat(7, 2.25rem) 2.5rem 3.5rem;
+    }
+
+    .House__Point,
+    .House__RankingScroll--detailed .House__Point {
+        display: grid !important;
+    }
+
+    .House__Avatar,
+    .House__RankingScroll--detailed .House__Avatar {
+        display: grid !important;
+    }
+
+    .House__RankingScroll--detailed .House__Rank,
+    .House__RankingScroll--detailed .House__Name {
+        position: static;
+    }
 }
 
 .House__RankingHead .Row {
-    font-family: var(--accent-font);
-    font-size: 1.25rem;
-    background: var(--house-color);
+    min-height: 40px;
+    font: 600 var(--text-l) / 1 var(--accent-font);
     color: var(--house-ink);
-    border-radius: .5rem .5rem 0 0;
+    background: var(--house-color);
 }
 
 .House__Row {
-    background: var(--tundora);
-}
-
-/* Zebra striping, so the eye can follow a row across ten columns. */
-.House__RankingBody > .Row:nth-of-type(even) {
-    background: var(--mine-shaft);
-}
-
-.House__RankingBody > .Row:last-child {
-    border-radius: 0 0 .5rem .5rem;
+    background: var(--surface-1);
+    border-top: 1px solid var(--border);
 }
 
 /* The row is clickable through a stretched link, as on the player list. */
 .House__Row > a {
     position: absolute;
     inset: 0;
+    z-index: 2;
 }
 
-.House__Row:hover,
-.House__Row:focus-within {
-    background: var(--sun-20);
+.House__Row > a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+@media (hover: hover) {
+    .House__Row:hover {
+        background: var(--surface-2);
+    }
 }
 
 .House__Rank {
-    font-family: var(--accent-font);
-    font-size: 1.5rem;
-    color: var(--sun);
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    color: var(--accent);
     text-align: center;
 }
 
-/* Round, as every avatar on the site is. */
-.House__Avatar img {
-    width: 2.5rem;
-    height: 2.5rem;
+.House__Avatar img,
+.House__Avatar picture {
     border-radius: 50%;
-    object-position: center;
-    object-fit: cover;
+}
+
+.House__Row > .House__Name {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    min-width: 0;
+    font-weight: 700;
 }
 
 .House__Name {
@@ -201,9 +276,12 @@
 }
 
 .House__Total {
-    font-family: var(--accent-font);
-    font-size: 1.5rem;
-    text-align: right;
+    font: 600 var(--text-xl) / 1 var(--accent-font);
+    font-variant-numeric: tabular-nums;
+}
+
+.House__Row > .House__Total {
+    justify-items: end;
 }
 
 .House__Point {
@@ -211,9 +289,8 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* A zero says "played nothing here", and should not compete with the figures that carry weight. */
 .House__RankingBody .House__Point {
-    opacity: .85;
+    color: var(--text-muted);
 }
 
 .House__Missing {
@@ -234,10 +311,4 @@
     color: var(--sun);
 }
 
-/* The header scrolls with the body, so it has to keep the same width as the rows it labels. */
-@media only screen and (max-width: 760px) {
-    .House__Container,
-    .House.Container {
-        padding: 0 1rem;
-    }
-}
+

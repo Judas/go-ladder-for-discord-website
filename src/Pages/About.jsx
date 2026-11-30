@@ -14,18 +14,19 @@ export default function About() {
                 Les membres peuvent ajouter leurs comptes KGS, OGS et FOX afin d'être répartis dans une Division de l'échelle interne.
             </p>
 
-            <span className={'About__tiers'}>
-                {tiersFetchStatus === 'pending' && <br/> }
-                {tiersFetchStatus === 'error' && <br/> }
-                {tiersFetchStatus === 'success' && <>
+            {/* A list, not a run of h2s inside a span: block headings cannot sit in an inline element, and eight
+                tiers are eight items of one thing, not eight sections. */}
+            {tiersFetchStatus === 'success' && (
+                <ol className={'About__tiers NoBulletList'} aria-label={'Divisions'}>
                     {tiers.map(tier => (
-                        <h2 key={tier.rank} className={'About__tierItem'}>
-                            <img width="96" height="96" src={`/shields/shield-${tier.rank}.svg`} alt={tier.name}/>
-                            <p>{tier.name}</p>
-                        </h2>
+                        <li key={tier.rank} className={'About__tierItem'}>
+                            <img width="64" height="64" src={`/shields/shield-${tier.rank}.svg`} alt={tier.name}/>
+                            <span className={'About__tierName'} aria-hidden={'true'}>{tier.name}</span>
+                            <span className={'About__tierRange Numeric'}>{tier.min}–{tier.max}</span>
+                        </li>
                     ))}
-                </>}
-            </span>
+                </ol>
+            )}
 
             <p lang={'fr-FR'} className={'About__text'}>
                 Le site sert aussi à centraliser certains évènements communautaires et sert notamment de validation pour la FulguroGo Cup.

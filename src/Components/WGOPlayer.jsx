@@ -11,9 +11,10 @@ import { useEffect, useRef } from 'react';
 function layouts() {
     return [
         {
-            // Mobile layout
+            // Narrow layout. WGo measures its own element, not the viewport: below 640px of board container the info
+            // box goes on top and the controls under the board — the site's own 640px breakpoint.
             conditions: {
-                maxWidth: 980,
+                maxWidth: 640,
             },
             layout: {
                 top: ["InfoBox"],
@@ -34,7 +35,7 @@ export default function WGOPlayer({sgf, move = 0}) {
 
     useEffect(() => {
         const elem = wgoref.current;
-        new window.WGo.BasicPlayer(elem, {
+        const player = new window.WGo.BasicPlayer(elem, {
             sgf: sgf,
             layout: layouts(),
             move: parseInt(move)
@@ -42,7 +43,15 @@ export default function WGOPlayer({sgf, move = 0}) {
 
         // WGo appends its own DOM to the container and has no teardown of its own, so a re-run has to clear it —
         // otherwise a second board is built beside the first instead of replacing it.
-        return () => { elem.innerHTML = ''; };
+        //
+        // ⚠ It also adds a `resize` listener to `window` and keeps no handle to remove it (public/wgo/basicplayer.js).
+        // The listener does nothing while `noresize` is set, so setting it here stops a detached board from being
+        // measured and redrawn on every resize for the rest of the session. The closure itself stays — removing it
+        // would mean patching the vendored minified file.
+        return () => {
+            player.noresize = true;
+            elem.innerHTML = '';
+        };
     }, [sgf, move])
 
     return <div ref={wgoref} />
