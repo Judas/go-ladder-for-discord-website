@@ -1,6 +1,7 @@
 /*
- * The recent games: one compact card per game, in a single list card on a phone and two columns from 640px. Black on
- * the left, white on the right, the date between them; the winner's side carries the check and full-strength text.
+ * The recent games: one compact card per game, in a single list card on a phone and two columns from 640px. The two
+ * players on the left (black above white), a thumbnail of the board at move 40 on the right. The winner's side
+ * carries the check and full-strength text.
  */
 /* `.Container` sets `margin: 0 auto`; the two classes together are what let the top margin through. */
 .RecentGames.Container {
@@ -30,23 +31,40 @@
     background: var(--surface-1);
 }
 
-/* Black on the first line, white on the second, the date on the right: a name gets the card's whole width. */
+/*
+ * Black on the first line and white on the second, the board on the right. The two player lines sit centred against
+ * the board, which sets the card's height.
+ */
 .GameCard {
+    --preview-size: 96px;
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) var(--preview-size);
+    grid-template-rows: 1fr auto auto 1fr;
     grid-template-areas:
-        'black date'
-        'white date';
+        '.     board'
+        'black board'
+        'white board'
+        '.     board';
     align-items: center;
     gap: var(--space-2) var(--space-3);
     padding: var(--space-3) var(--space-4);
     border-top: 1px solid var(--border);
 }
 
+@media (min-width: 640px) {
+    .GameCard {
+        --preview-size: 112px;
+    }
+}
+
+.GameCard__board {
+    grid-area: board;
+    width: var(--preview-size);
+}
+
 .GameCard__side--black { grid-area: black; }
 .GameCard__side--white { grid-area: white; }
-.GameCard__date { grid-area: date; }
 
 .RecentGames__list > li:first-child .GameCard {
     border-top: 0;
@@ -67,6 +85,8 @@
 .GameCard__link {
     position: absolute;
     inset: 0;
+    /* Above the board's canvas layers, which WGo stacks with z-indexes of their own. */
+    z-index: 1;
 }
 
 .GameCard__link:focus-visible {
@@ -76,7 +96,7 @@
 
 .GameCard__side {
     display: grid;
-    grid-template-columns: 28px minmax(0, auto) minmax(0, 1fr);
+    grid-template-columns: 36px minmax(0, auto) minmax(0, 1fr);
     grid-template-areas: 'avatar player tier';
     column-gap: var(--space-2);
     align-items: center;
@@ -106,7 +126,7 @@
     gap: var(--space-1);
     min-width: 0;
     margin: 0;
-    font-size: var(--text-s);
+    font-size: var(--text-m);
     font-weight: 700;
 }
 
@@ -141,7 +161,7 @@
     grid-area: tier;
     margin: 0;
     min-width: 0;
-    font: 600 var(--text-m) / 1 var(--accent-font);
+    font: 600 var(--text-l) / 1 var(--accent-font);
     padding-top: 2px;
     letter-spacing: .02em;
     color: var(--accent);
@@ -154,10 +174,3 @@
     opacity: .7;
 }
 
-.GameCard__date {
-    margin: 0;
-    font-size: var(--text-xs);
-    color: var(--text-muted);
-    text-align: center;
-    white-space: nowrap;
-}

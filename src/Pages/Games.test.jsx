@@ -23,6 +23,14 @@ describe('Games', () => {
         expect(live.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
         expect(screen.getAllByRole('link', { name: /^Voir la partie / })).toHaveLength(fixtures.games.length);
+
+        // One thumbnail board per game, WGo's player mounted in each, hidden from screen readers.
+        const previews = recent.querySelectorAll('.GoPreview');
+        expect(previews).toHaveLength(fixtures.games.length);
+        for (const preview of previews) {
+            expect(preview).toHaveAttribute('aria-hidden', 'true');
+            expect(preview.querySelector('.GoPreview__board').childElementCount).toBe(1);
+        }
     });
 
     it('keeps the recent games when the live list is unavailable', async () => {

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import Loader from "../Components/Loader.jsx";
 import Avatar from "../Components/Avatar.jsx";
+import GoPreview from "../Components/GoPreview.jsx";
 import useApi from "../hooks/useApi.js";
 
 import './RecentGames.css';
@@ -35,18 +36,18 @@ function RecentGamesBody({ status, games }) {
 }
 
 /**
- * One game, as a compact card: the two players, their tier, who won, and the date. The whole card leads to the
- * game page.
+ * One game, as a compact card: the two players, their tier, who won, and a thumbnail of the board at move 40. The whole card leads to the game page.
  *
- * It used to embed a full WGo board per game, which made the home page about 9 000px tall on a phone and mounted a
- * board (and a resize listener) per card. The board lives on the game page, where there is room to read it.
+ * Before the UI rework each card embedded a full WGo player, controls included, which made the page about 9 000px
+ * tall on a phone. The thumbnail is a fixed small board with nothing to operate (see Components/GoPreview.jsx);
+ * replaying stays on the game page.
  */
 function GameCard({game}) {
     return (
         <article className={'GameCard'}>
             <Side player={game.black} colour={'black'} won={game.result === 'black'} />
-            <p className={'GameCard__date Numeric'}>{game.date}</p>
             <Side player={game.white} colour={'white'} won={game.result === 'white'} />
+            <GoPreview sgf={game.sgf} className={'GameCard__board'} />
             <Link to={`/game/${game.goldId}`} className={'GameCard__link'}>
                 <span className={'ReaderOnly'}>Voir la partie {game.black.discordName} contre {game.white.discordName}</span>
             </Link>
@@ -57,7 +58,7 @@ function GameCard({game}) {
 function Side({player, colour, won}) {
     return (
         <div className={`GameCard__side GameCard__side--${colour}${won ? ' winner' : ''}`}>
-            <Avatar src={player.discordAvatar} size={28} alt={''} className={'GameCard__avatar'}/>
+            <Avatar src={player.discordAvatar} size={36} alt={''} className={'GameCard__avatar'}/>
             <p className={'GameCard__player'}>
                 <span className={`GameCard__stone ${colour}`} aria-hidden={'true'} />
                 <span className={'GameCard__name'}>{player.discordName}</span>

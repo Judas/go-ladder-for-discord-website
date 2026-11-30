@@ -1,0 +1,20 @@
+/*
+ * The thumbnail board. Square from the start, so the card does not jump when WGo draws into it; the wood tone of the
+ * `flat` style behind it until then, and alone when the record cannot be read.
+ *
+ * `isolation`, as on the game page: WGo's canvas layers carry z-indexes of their own, and would otherwise rise above
+ * the sticky top bar.
+ */
+.GoPreview {
+    position: relative;
+    isolation: isolate;
+    aspect-ratio: 1;
+    overflow: clip;
+    background: #D8B26A;
+    border-radius: var(--radius-s);
+    line-height: 0;
+}
+
+.GoPreview__board canvas {
+    display: block;
+}

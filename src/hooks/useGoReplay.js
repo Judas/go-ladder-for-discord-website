@@ -20,8 +20,11 @@ import { BOARD_STYLES, DEFAULT_BOARD_STYLE } from '../goBoardStyles.js';
  *   reload. The game page binds its own keys.
  * - `markLastMove: false`, when the style brings its own marker for the stone just played (see goBoardStyles.js):
  *   WGo's is a circle it hardcodes, so it is turned off and the style's is placed here on every update instead.
+ *
+ * `options.startMove` opens the record at that move instead of the empty board (or at its last move, if the game is
+ * shorter), and `options.lastMove: false` marks no stone at all — both for the thumbnails on the recent games, where a marker the size of a stone is noise.
  */
-export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
+export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE, { startMove = 0, lastMove = true } = {}) {
     const boardRef = useRef(null);
     const playerRef = useRef(null);
     const [state, setState] = useState(null);
@@ -32,7 +35,7 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
         if (!WGo || !container || !sgf) { return undefined; }
 
         const style = BOARD_STYLES[styleKey] ?? BOARD_STYLES[DEFAULT_BOARD_STYLE];
-        const marker = style.lastMove ? style.lastMove() : null;
+        const marker = lastMove && style.lastMove ? style.lastMove() : null;
         let placed = null;
         let record = null;
 
@@ -65,7 +68,7 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
                 enableWheel: false,
                 lockScroll: false,
                 enableKeys: false,
-                markLastMove: !marker,
+                markLastMove: lastMove && !marker,
                 board: style.board(WGo),
                 kifuLoaded: event => { record = readRecord(event.kifu); },
                 update: event => {
@@ -82,6 +85,7 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
 
         playerRef.current = player;
         container.appendChild(player.element);
+        if (startMove > 0) { player.goTo(startMove); }
 
         // The board has no size until it is given one. Sized now, then whenever its container changes width.
         const resize = width => { if (width > 0) { player.board.setWidth(Math.floor(width)); } };
@@ -97,7 +101,7 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
             playerRef.current = null;
             container.innerHTML = '';
         };
-    }, [sgf, styleKey]);
+    }, [sgf, styleKey, startMove, lastMove]);
 
     const controls = useMemo(() => ({
         first: () => playerRef.current?.first(),
