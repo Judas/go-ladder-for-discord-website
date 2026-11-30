@@ -12,7 +12,7 @@ export const BOARD_STYLES = {
         board: WGo => ({
             // A flat wood tone, no texture: it sits on the dark page without the photographic grain of wood1.jpg.
             background: '#D8B26A',
-            stoneHandler: WGo.Board.drawHandlers.NORMAL,
+            stoneHandler: WGo.Board.drawHandlers.MONO,
             theme: {
                 ...WGo.Board.themes.default,
                 gridLinesColor: '#5A4120',
