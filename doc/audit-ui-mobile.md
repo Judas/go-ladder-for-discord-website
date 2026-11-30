@@ -6,6 +6,27 @@ The baseline before the `ui-rework` branch changes anything. The findings come f
 
 Status: ✅ confirmed in the browser · ⚪ read in code, not visible in a capture · ❌ ruled out.
 
+## After the rework
+
+Every finding below was addressed on `ui-rework` and re-checked in the same emulated browser at 375, 768 and 1280px
+(plus 812×375 for the game page). No route scrolls sideways at any of those widths. Page heights on a 375px phone:
+
+| Page | Before | After |
+|---|---|---|
+| Home | 8 960px | 2 340px |
+| Players | 18 020px | 12 190px |
+| Session 5 | 10 037px | 5 660px |
+| About | 2 300px | 940px |
+
+Still open:
+
+- **Game page in landscape** (812×375): the board fits at its 200px floor, but WGo's two player rows above it push its
+  bottom edge a few pixels under the bottom bar. Fitting it fully would mean hiding the bottom bar in landscape.
+- **S6 (stuck hover) and the touch targets** are fixed in code (`@media (hover: hover)`, `--tap`) but can only be
+  confirmed on a real device: headless Chrome has no finger.
+- **Not checked as an admin or a signed-in player in a browser**: the admin dialogs, the house choice and the quiz
+  are covered by the tests only. Worth a pass with a real Discord login before merging.
+
 ## Shell and navigation
 
 | # | Finding | Status | Where |
