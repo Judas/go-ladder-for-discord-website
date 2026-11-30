@@ -401,6 +401,15 @@
     display: none;
 }
 
+.Card.Game__Panel .CardHeader.Game__PanelTitle--shown {
+    display: flex;
+}
+
+/* A game title can be long ("FGC10 - Speedy - R4" and longer): it wraps rather than running out of the card. */
+.Game__Panel .CardHeader > span {
+    overflow-wrap: anywhere;
+}
+
 @media (min-width: 1024px) {
     .Game__Switch {
         display: none;

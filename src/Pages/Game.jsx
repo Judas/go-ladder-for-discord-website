@@ -75,7 +75,12 @@ function Replay({game}) {
 
                         <section id={'game-info'} className={`Card Game__Panel${panel === 'info' ? ' is-active' : ''}`}
                                  aria-labelledby={'game-info-title'}>
-                            <h3 id={'game-info-title'} className={'CardHeader'}><span>Infos</span></h3>
+                            {/* The game's own title heads its details when the record has one — shown on a phone too,
+                                where the switch above already says "Infos". */}
+                            <h3 id={'game-info-title'}
+                                className={`CardHeader${record.info.name ? ' Game__PanelTitle--shown' : ''}`}>
+                                <span>{record.info.name ?? 'Infos'}</span>
+                            </h3>
                             <Info info={record.info} />
                         </section>
 
@@ -190,7 +195,6 @@ function Chat({comments, move, goTo}) {
 function Info({info}) {
     const rows = [
         ['Résultat', info.result],
-        ['Partie', info.name],
         ['Date', info.date],
         ['Règles', info.rules && (info.komi ? `${info.rules} · komi ${info.komi}` : info.rules)],
         ['Komi', !info.rules && info.komi],

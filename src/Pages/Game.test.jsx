@@ -114,6 +114,9 @@ describe('Game', () => {
         expect(info).toHaveClass('is-active');
         expect(chat).not.toHaveClass('is-active');
 
+        // The game's title heads the details, and is not repeated as a line of them.
+        expect(within(info).getByRole('heading', { name: 'FGC10 - Test' })).toBeInTheDocument();
+        expect(within(info).queryByText('Partie')).not.toBeInTheDocument();
         expect(within(info).getByText('Blanc gagne par abandon')).toBeInTheDocument();
         expect(within(info).getByText('japonaises · komi 6,5')).toBeInTheDocument();
         expect(within(info).queryByText('Goban')).not.toBeInTheDocument();
@@ -132,6 +135,8 @@ describe('Game', () => {
 
         expect(screen.getByText('Aucun message dans cette partie.')).toBeInTheDocument();
         const info = document.getElementById('game-info');
+        // No title in the record: the details keep a plain heading.
+        expect(within(info).getByRole('heading', { name: 'Infos' })).toBeInTheDocument();
         expect(within(info).queryByText('Cadence')).not.toBeInTheDocument();
         expect(within(info).getByText('2 pierres')).toBeInTheDocument();
         expect(within(info).queryByRole('link')).not.toBeInTheDocument();
