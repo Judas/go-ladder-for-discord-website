@@ -10,8 +10,8 @@ import './Game.css';
 
 /**
  * A game, replayed. The board is WGo's (see hooks/useGoReplay.js); everything around it is the site's own: the
- * scoreboard, one control bar with a scrubber, what was said at the current move, and the full chat and the game's
- * details. On a phone those two are behind a switch; from 1024px they sit in a column beside the board.
+ * scoreboard, one control bar with a scrubber, the game's details and the full chat, where the current move's
+ * messages are marked. On a phone those two are behind a switch; from 1024px they sit in a column beside the board.
  */
 export default function Game() {
     const params = useParams();
@@ -31,13 +31,12 @@ export default function Game() {
 
 function Replay({game}) {
     const { boardRef, state, controls } = useGoReplay(game.sgf);
-    const [panel, setPanel] = useState('chat');
+    const [panel, setPanel] = useState('info');
 
     useReplayKeys(controls);
 
     const record = state?.record;
     const atEnd = record != null && state.move >= record.length;
-    const here = record?.comments.filter(comment => comment.move === state.move) ?? [];
 
     return (
         <>
@@ -62,40 +61,28 @@ function Replay({game}) {
                 </div>
 
                 {record && (
-                    <div className={'Game__Now'} aria-live={'polite'}>
-                        {atEnd && record.info.result && <p className={'Game__Result'}>{record.info.result}</p>}
-                        {state.lastMove?.pass && (
-                            <p className={'Game__Pass'}>{state.lastMove.colour === 'black' ? 'Noir' : 'Blanc'} passe.</p>
-                        )}
-                        {here.length > 0
-                            ? here.map((line, index) => <ChatLine key={index} line={line} />)
-                            : !atEnd && !state.lastMove?.pass && <p className={'Game__Quiet'}>Aucun message à ce coup.</p>}
-                    </div>
-                )}
-
-                {record && (
                     <div className={'Game__Panels'}>
                         <div className={'Game__Switch'} role={'group'} aria-label={'Afficher'}>
-                            <button type={'button'} aria-pressed={panel === 'chat'} aria-controls={'game-chat'}
-                                    onClick={() => setPanel('chat')}>
-                                Discussion <span className={'Game__Count Numeric'}>{record.comments.length}</span>
-                            </button>
                             <button type={'button'} aria-pressed={panel === 'info'} aria-controls={'game-info'}
                                     onClick={() => setPanel('info')}>
                                 Infos
                             </button>
+                            <button type={'button'} aria-pressed={panel === 'chat'} aria-controls={'game-chat'}
+                                    onClick={() => setPanel('chat')}>
+                                Discussion <span className={'Game__Count Numeric'}>{record.comments.length}</span>
+                            </button>
                         </div>
-
-                        <section id={'game-chat'} className={`Card Game__Panel${panel === 'chat' ? ' is-active' : ''}`}
-                                 aria-labelledby={'game-chat-title'}>
-                            <h3 id={'game-chat-title'} className={'CardHeader'}><span>Discussion</span></h3>
-                            <Chat comments={record.comments} move={state.move} goTo={controls.goTo} />
-                        </section>
 
                         <section id={'game-info'} className={`Card Game__Panel${panel === 'info' ? ' is-active' : ''}`}
                                  aria-labelledby={'game-info-title'}>
                             <h3 id={'game-info-title'} className={'CardHeader'}><span>Infos</span></h3>
                             <Info info={record.info} />
+                        </section>
+
+                        <section id={'game-chat'} className={`Card Game__Panel${panel === 'chat' ? ' is-active' : ''}`}
+                                 aria-labelledby={'game-chat-title'}>
+                            <h3 id={'game-chat-title'} className={'CardHeader'}><span>Discussion</span></h3>
+                            <Chat comments={record.comments} move={state.move} goTo={controls.goTo} />
                         </section>
                     </div>
                 )}
@@ -174,15 +161,6 @@ function Controls({state, length, controls, atEnd}) {
     );
 }
 
-function ChatLine({line}) {
-    return (
-        <p className={'Game__Line'}>
-            {line.author && <span className={'Game__Author'}>{line.author}</span>}
-            {line.text}
-        </p>
-    );
-}
-
 /** The whole chat, each message a way to its move. The current move's messages are marked. */
 function Chat({comments, move, goTo}) {
     if (comments.length === 0) {
@@ -218,7 +196,6 @@ function Info({info}) {
         ['Komi', !info.rules && info.komi],
         ['Handicap', info.handicap && `${info.handicap} pierres`],
         ['Cadence', info.time && (info.overtime ? `${info.time} + ${info.overtime}` : info.time)],
-        ['Goban', info.size && `${info.size}×${info.size}`],
     ].filter(([, value]) => value);
 
     return (

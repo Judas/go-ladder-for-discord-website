@@ -34,13 +34,11 @@ export default function useGoReplay(sgf, styleKey = DEFAULT_BOARD_STYLE) {
 
         const snapshot = player => {
             const reader = player.kifuReader;
-            const node = reader.node;
             return {
                 record,
                 move: reader.path.m,
                 turn: reader.game.turn === WGo.B ? 'black' : 'white',
                 captures: { black: reader.game.getCaptureCount(WGo.B), white: reader.game.getCaptureCount(WGo.W) },
-                lastMove: node.move ? { colour: node.move.c === WGo.B ? 'black' : 'white', pass: !!node.move.pass } : null,
             };
         };
 

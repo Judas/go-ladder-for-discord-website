@@ -14,7 +14,6 @@
     grid-template-areas:
         'score'
         'stage'
-        'now'
         'panels';
     width: min(100%, max(280px, calc(100dvh - var(--header-height) - var(--bottom-nav-height) - 11rem)));
     margin: 0 auto;
@@ -26,9 +25,8 @@
         grid-template-columns: minmax(0, min(640px, calc(100dvh - var(--header-height) - 9rem))) minmax(18rem, 1fr);
         grid-template-areas:
             'stage score'
-            'stage now'
             'stage panels';
-        grid-template-rows: auto auto 1fr;
+        grid-template-rows: auto 1fr;
         column-gap: var(--space-5);
         justify-content: center;
     }
@@ -43,9 +41,8 @@
         grid-template-areas:
             'board score'
             'board controls'
-            'board now'
             'board panels';
-        grid-template-rows: auto auto auto 1fr;
+        grid-template-rows: auto auto 1fr;
         column-gap: var(--space-4);
         align-items: start;
     }
@@ -337,48 +334,6 @@
     color: var(--text);
 }
 
-/* ---- what was said at this move ---- */
-
-.Game__Now {
-    grid-area: now;
-    display: grid;
-    gap: var(--space-1);
-    margin-top: var(--space-3);
-    padding: var(--space-3);
-    min-height: 3rem;
-    background: var(--surface-1);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-m);
-    font-size: var(--text-s);
-}
-
-@media (min-width: 1024px) {
-    .Game__Now {
-        margin: 0 0 var(--space-3);
-    }
-}
-
-.Game__Now p {
-    margin: 0;
-}
-
-.Game__Result {
-    font: 600 var(--text-l) / 1.1 var(--accent-font);
-    color: var(--accent);
-}
-
-.Game__Pass,
-.Game__Quiet {
-    color: var(--text-muted);
-    font-style: italic;
-}
-
-.Game__Author {
-    margin-right: var(--space-1);
-    font-weight: 700;
-    color: var(--accent);
-}
-
 /* ---- chat and details ---- */
 
 .Game__Panels {
@@ -503,6 +458,12 @@
     .Game__ChatItem:not(.current):hover {
         background: var(--surface-2);
     }
+}
+
+.Game__Author {
+    margin-right: var(--space-1);
+    font-weight: 700;
+    color: var(--accent);
 }
 
 .Game__ChatMove {

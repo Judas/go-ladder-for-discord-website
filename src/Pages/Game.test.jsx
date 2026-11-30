@@ -19,7 +19,8 @@ const render = (sgf = commentedGame) => {
 };
 
 const position = () => document.querySelector('.Game__Position');
-const now = () => document.querySelector('.Game__Now');
+/** The chat lines marked as said at the current move. */
+const current = () => [...document.querySelectorAll('#game-chat [aria-current="step"]')].map(line => line.getAttribute('aria-label'));
 
 describe('Game', () => {
     afterEach(() => vi.unstubAllGlobals());
@@ -40,42 +41,33 @@ describe('Game', () => {
         expect(screen.getByRole('button', { name: 'Coup précédent' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Début de la partie' })).toBeDisabled();
         // The root's two greetings are what was said "at move 0".
-        expect(within(now()).getByText('Bonne partie :)')).toBeInTheDocument();
+        expect(current()).toEqual(['Coup 0 : Test Vega, Bonne partie :)', 'Coup 0 : Test Boreale, Bonne partie !']);
     });
 
-    it('steps through the game with the buttons, and says who plays and what was said', async () => {
+    it('steps through the game with the buttons, and marks what was said at each move', async () => {
         render();
         await screen.findByRole('slider', { name: 'Coup' });
 
         await userEvent.click(screen.getByRole('button', { name: 'Coup suivant' }));
         expect(position()).toHaveTextContent('Coup 1 / 7');
         expect(position()).toHaveTextContent('Blanc joue');
-        expect(within(now()).getByText('on y va')).toBeInTheDocument();
+        expect(current()).toEqual(['Coup 1 : Test Boreale, on y va']);
 
         await userEvent.click(screen.getByRole('button', { name: 'Coup suivant' }));
-        expect(within(now()).getByText('Aucun message à ce coup.')).toBeInTheDocument();
+        expect(current()).toEqual([]);
 
         await userEvent.click(screen.getByRole('button', { name: 'Coup précédent' }));
         expect(position()).toHaveTextContent('Coup 1 / 7');
     });
 
-    it('shows the result at the end, and nothing left to step to', async () => {
+    it('stops at the end, with nothing left to step to', async () => {
         render();
         await screen.findByRole('slider', { name: 'Coup' });
 
         await userEvent.click(screen.getByRole('button', { name: 'Fin de la partie' }));
         expect(position()).toHaveTextContent('Coup 7 / 7');
         expect(position()).toHaveTextContent('Fin de partie');
-        expect(within(now()).getByText('Blanc gagne par abandon')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Coup suivant' })).toBeDisabled();
-    });
-
-    it('says when a player passes', async () => {
-        render();
-        await screen.findByRole('slider', { name: 'Coup' });
-
-        fireEvent.change(screen.getByRole('slider', { name: 'Coup' }), { target: { value: '6' } });
-        expect(within(now()).getByText('Blanc passe.')).toBeInTheDocument();
     });
 
     it('jumps to any move from the scrubber, and from a chat line', async () => {
@@ -84,8 +76,7 @@ describe('Game', () => {
 
         fireEvent.change(screen.getByRole('slider', { name: 'Coup' }), { target: { value: '4' } });
         expect(position()).toHaveTextContent('Coup 4 / 7');
-        expect(within(now()).getByText('hm')).toBeInTheDocument();
-        expect(within(now()).getByText('hmm')).toBeInTheDocument();
+        expect(current()).toEqual(['Coup 4 : Test Vega, hm', 'Coup 4 : Test Boreale, hmm']);
 
         await userEvent.click(screen.getByRole('button', { name: 'Coup 1 : Test Boreale, on y va' }));
         expect(position()).toHaveTextContent('Coup 1 / 7');
@@ -110,22 +101,29 @@ describe('Game', () => {
         expect(position()).toHaveTextContent('Coup 0 / 7');
     });
 
-    it('switches between the chat and the details, and links the game on OGS', async () => {
+    it('opens on the details, with the result, switches to the chat, and links the game on OGS', async () => {
         render();
         await screen.findByRole('slider', { name: 'Coup' });
 
         const chat = document.getElementById('game-chat');
         const info = document.getElementById('game-info');
-        expect(chat).toHaveClass('is-active');
-        expect(info).not.toHaveClass('is-active');
-
-        await userEvent.click(screen.getByRole('button', { name: 'Infos' }));
+        // Details first, both in the switch and in the page's order.
+        expect(screen.getAllByRole('button', { name: /^(Infos|Discussion)/ }).map(b => b.textContent))
+            .toEqual(['Infos', 'Discussion 5']);
+        expect(info.compareDocumentPosition(chat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
         expect(info).toHaveClass('is-active');
         expect(chat).not.toHaveClass('is-active');
+
+        expect(within(info).getByText('Blanc gagne par abandon')).toBeInTheDocument();
         expect(within(info).getByText('japonaises · komi 6,5')).toBeInTheDocument();
+        expect(within(info).queryByText('Goban')).not.toBeInTheDocument();
         expect(within(info).getByText('3 min + 10 fischer')).toBeInTheDocument();
         expect(within(info).getByRole('link', { name: 'Voir sur OGS ↗' }))
             .toHaveAttribute('href', 'https://online-go.com/game/90000001');
+
+        await userEvent.click(screen.getByRole('button', { name: /^Discussion/ }));
+        expect(chat).toHaveClass('is-active');
+        expect(info).not.toHaveClass('is-active');
     });
 
     it('says so when nothing was said, and leaves out what the record does not carry', async () => {
