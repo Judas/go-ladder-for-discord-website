@@ -26,14 +26,19 @@ for (const file of ['wgo.min.js', 'wgo.player.min.js']) {
     (0, eval)(readFileSync(`public/wgo/${file}`, 'utf8'));
 }
 
+/** Draws nothing; keeps the markers placed on it (not the stones, which go through `update`) for the tests to read. */
 class CanvasFreeBoard {
-    constructor(element, config = {}) { this.element = element; this.config = config; this.width = 0; }
+    constructor(element, config = {}) { this.element = element; this.config = config; this.width = 0; this.objects = []; }
     setSize() {}
     setWidth(width) { this.width = width; }
-    removeAllObjects() {}
+    removeAllObjects() { this.objects = []; }
     update() {}
-    addObject() {}
-    removeObject() {}
+    addObject(obj) { for (const one of [].concat(obj)) { this.objects.push(one); } }
+    removeObject(obj) {
+        for (const one of [].concat(obj)) {
+            this.objects = this.objects.filter(o => !(o.x === one.x && o.y === one.y && o.type === one.type));
+        }
+    }
     addEventListener() {}
 }
 CanvasFreeBoard.drawHandlers = globalThis.WGo.Board.drawHandlers;

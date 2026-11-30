@@ -5,6 +5,7 @@ import Avatar from "../Components/Avatar.jsx";
 import Loader from "../Components/Loader.jsx";
 import useApi from "../hooks/useApi.js";
 import useGoReplay from "../hooks/useGoReplay.js";
+import { BOARD_STYLES, DEFAULT_BOARD_STYLE } from "../goBoardStyles.js";
 
 import './Game.css';
 
@@ -29,8 +30,26 @@ export default function Game() {
     );
 }
 
+/** The chosen board look is a per-browser preference: remembered when storage allows it, never required. */
+const STYLE_KEY = 'gold_board_style';
+
+function readStoredStyle() {
+    try {
+        const stored = localStorage.getItem(STYLE_KEY);
+        return stored && BOARD_STYLES[stored] ? stored : DEFAULT_BOARD_STYLE;
+    } catch {
+        return DEFAULT_BOARD_STYLE;
+    }
+}
+
 function Replay({game}) {
-    const { boardRef, state, controls } = useGoReplay(game.sgf);
+    const [boardStyle, setBoardStyle] = useState(readStoredStyle);
+    const { boardRef, state, controls } = useGoReplay(game.sgf, boardStyle);
+
+    const chooseStyle = key => {
+        setBoardStyle(key);
+        try { localStorage.setItem(STYLE_KEY, key); } catch { /* private window: the choice lasts the visit */ }
+    };
     const [panel, setPanel] = useState('chat');
 
     useReplayKeys(controls);
@@ -96,6 +115,7 @@ function Replay({game}) {
                                  aria-labelledby={'game-info-title'}>
                             <h3 id={'game-info-title'} className={'CardHeader'}><span>Infos</span></h3>
                             <Info info={record.info} />
+                            <StylePicker value={boardStyle} onChange={chooseStyle} />
                         </section>
                     </div>
                 )}
@@ -237,5 +257,23 @@ function Info({info}) {
                 </a>
             )}
         </>
+    );
+}
+
+/** One button per entry of BOARD_STYLES: a new style appears here without touching this page. */
+function StylePicker({value, onChange}) {
+    return (
+        <div className={'Game__Style'} role={'group'} aria-labelledby={'game-style-label'}>
+            <span id={'game-style-label'} className={'Game__StyleLabel'}>Goban</span>
+            <div className={'Game__StyleOptions'}>
+                {Object.entries(BOARD_STYLES).map(([key, style]) => (
+                    <button key={key} type={'button'} aria-pressed={value === key} onClick={() => onChange(key)}
+                            className={`Game__StyleOption Game__StyleOption--${key}`}>
+                        <span className={'Game__StyleSwatch'} aria-hidden={'true'} />
+                        {style.label}
+                    </button>
+                ))}
+            </div>
+        </div>
     );
 }
